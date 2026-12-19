@@ -1048,13 +1048,16 @@ datasets, the only place an author printed the third state themselves.
 **Conclusion.** The honest summary of four deposits, eight model fits and
 twenty-five sensitivity variants is that we do not know whether virus
 detection differs by habitat, and that the deposits available cannot tell us.
-Three contrasts excluded zero and none survives its own restriction. Sun's
-did so on the strength of a single pathogen whose field reservoir is well
-described. Guillebaud's — the only positive one, and the only result here
+Two of the four converged contrasts excluded zero, and a third did so only
+before its sampler had converged; none survives its own restriction. Sun's
+excluded zero on the strength of a single pathogen whose field reservoir is
+well described. Guillebaud's — the only positive one, and the only result here
 that points the way the literature expects — did so on the strength of two
 genera detected in the urban arm and in no other; restricted to the one
-genus present at both poles it is a null. Xiang's excluded zero only because
-the sampler had not converged. That the same structural failure appears in a
+genus present at both poles it is a null. Xiang's is the third: its
+converged contrast includes zero, and it excluded zero only in an ad hoc fit
+at 500 post-warmup draws, which is why Figure 1 counts two and this
+paragraph three. That the same structural failure appears in a
 library deposit as a host-overlap failure and in a stratum deposit as a
 pathogen-overlap failure is the paper's point arriving twice by different
 routes. The nulls are not evidence of
