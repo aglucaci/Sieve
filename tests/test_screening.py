@@ -453,3 +453,46 @@ def test_cambodia_table1_reproduces_the_published_totals():
     assert mod.CO_INFECTIONS == 5
     # No cell may claim more positives than animals screened.
     assert bool((mod.frame.n_positive <= mod.frame.n_screened).all())
+
+
+def test_shandong_sensitivity_variants_are_defined_in_the_script():
+    """The five published sensitivity rows must come from committed code.
+
+    `sensitivity.parquet` was once produced by hand and could not be
+    regenerated from anything in the repository. This pins the restrictions
+    to `scripts/analyze_shandong.py` so a silent drift between the script
+    and the table the manuscript reports becomes a test failure.
+    """
+    import importlib.util
+    from pathlib import Path
+
+    import pandas as pd
+
+    root = Path(__file__).resolve().parent.parent
+    src = root / "scripts" / "analyze_shandong.py"
+    spec = importlib.util.spec_from_file_location("analyze_shandong", src)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+
+    f = (root / "results" / "shandong_vector_surveillance" / "processed"
+         / "shandong_table1_detections.parquet")
+    if not f.exists():  # pragma: no cover - results/ is not tracked
+        pytest.skip("Shandong processed table not built in this checkout")
+
+    d = pd.read_parquet(f)
+    frame = d[d.detection != "unassessable"].copy()
+    frame["n_positive"] = frame["n_positive"].astype(int)
+
+    got = [(name, len(sub)) for name, sub in mod.variants(frame)]
+    assert got == [
+        ("all pathogens (primary)", 27),
+        ("drop Hantavirus", 23),
+        ("drop the two all-zero pathogens", 19),
+        ("urban residential only as settlement", 20),
+        ("rural residential only as settlement", 20),
+    ]
+
+    # Every variant must keep both poles, or the contrast it reports is not
+    # the contrast its name claims.
+    for _, sub in mod.variants(frame):
+        assert {mod.REF, mod.EXPOSED} <= set(sub["habitat"])

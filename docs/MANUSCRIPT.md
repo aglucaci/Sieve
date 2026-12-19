@@ -1253,8 +1253,10 @@ supplying the per-library depth the published RPM values do not carry.
 12-library reconstruction documented and justified under `repair:` in
 `config/screening_candidates.yaml`. **Sun et al. [13]**: Table 1 of the
 published article, transcribed by `scripts/transcribe_shandong_table1.py`,
-whose per-habitat cells reproduce every total the paper prints; a test
-enforces that agreement. **Guillebaud et al. [15]**: Table 1, transcribed by
+whose per-habitat cells reproduce every total the paper prints, and fitted
+by `scripts/analyze_shandong.py`, which also writes that deposit's five
+sensitivity variants; tests enforce both the transcription and the set of
+variants. **Guillebaud et al. [15]**: Table 1, transcribed by
 `scripts/transcribe_cambodia_table1.py` and fitted by
 `scripts/analyze_cambodia.py`, which also writes that deposit's six
 sensitivity variants. Its transcription is checked against the published

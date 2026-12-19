@@ -1279,7 +1279,11 @@ def figure4(store: ArtifactStore, style: dict[str, Any], out_dir: Path,
 
     return {"figure": "Figure4", "status": "ok",
             "files": _save(fig, out_dir, "Figure4", style), "source_tables": sources,
-            "n": {"variants": len(sensitivity)}}
+            # Panel a spans every deposit, so the manifest counts what the
+            # panel draws. It previously reported the primary deposit's
+            # variants alone, which understated the figure.
+            "n": {"variants": len(pooled_rows),
+                  "deposits": int(pooled_rows["dataset"].nunique())}}
 
 
 # ---------------------------------------------------------------------------
