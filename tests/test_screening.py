@@ -496,3 +496,39 @@ def test_shandong_sensitivity_variants_are_defined_in_the_script():
     # the contrast its name claims.
     for _, sub in mod.variants(frame):
         assert {mod.REF, mod.EXPOSED} <= set(sub["habitat"])
+
+
+def test_every_fitted_deposit_is_recorded_in_the_registry():
+    """The suitability scan must not read as if the deposits contributed nothing.
+
+    `sieve assess` reports what each candidate *cannot* support, so a deposit
+    that fails `library grain` and is nonetheless fitted at its own grain
+    looked discarded. The registry's `fitted:` field is what the report reads
+    to say otherwise, and this pins it to the four deposits the manuscript
+    actually reports.
+    """
+    from pathlib import Path
+
+    import yaml
+
+    root = Path(__file__).resolve().parent.parent
+    reg = yaml.safe_load(
+        (root / "config" / "screening_candidates.yaml").read_text())["candidates"]
+
+    fitted = {k for k, v in reg.items() if v.get("fitted")}
+    assert fitted == {
+        "he2022_game_animals",
+        "wuhan_shenzhen_megacities",
+        "shandong_vector_surveillance",
+        "cambodia_rodent_interfaces",
+    }
+
+    # A stratum deposit is fitted by its own script, and the record must name
+    # the script that does it, so the claim is checkable from the file.
+    for key in ("shandong_vector_surveillance", "cambodia_rodent_interfaces"):
+        script = f"scripts/analyze_{key.split('_')[0]}.py"
+        assert script in reg[key]["fitted"]
+        assert (root / script).exists()
+        # These never enter the library-level likelihood, and the record has
+        # to say so: pooling them with He and Xiang would mix estimands.
+        assert "never pooled" in reg[key]["fitted"]

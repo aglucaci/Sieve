@@ -165,7 +165,7 @@ recoverable per library.
 Of twenty candidates, five were verified suitable, one suitable after a
 documented repair, six verified unsuitable, four could be assessed from the
 literature alone, two were blocked by an inaccessible deposit, one published
-no usable artifact, and one was reachable but not pursued. Three reached a
+no usable artifact, and one was reachable but not pursued. Four reached a
 fitted model. The registry records the reason in each case, so the claim that
 public data cannot answer this question is auditable rather than asserted.
 

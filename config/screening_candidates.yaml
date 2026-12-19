@@ -136,6 +136,8 @@ candidates:
   # Best remaining candidates
   # -------------------------------------------------------------------------
   wuhan_shenzhen_megacities:
+    fitted: >-
+      Second library-level deposit: 68 sites, six sensitivity variants, agricultural minus wild.
     status: suitable_after_repair
     assessment:
       country: China
@@ -288,6 +290,10 @@ candidates:
          WH-Rni-41, WH-Rt-08, WH-Rt-09, WH-Rt-40, WH-Rt-43, Wh-Rni-37]
 
   he2022_game_animals:
+    fitted: >-
+      Primary deposit of the library-level model: 239 libraries, six sensitivity variants,
+      agricultural minus wild. Gate G5 fails at 29.1% host overlap, which the paper reports rather
+      than works around.
     status: verified_suitable
     assessment:
       country: China
@@ -676,6 +682,10 @@ candidates:
   # Denominator-table candidates with a habitat axis, found 2026-12-18
   # -------------------------------------------------------------------------
   cambodia_rodent_interfaces:
+    fitted: >-
+      Fitted at habitat-stratum grain by scripts/analyze_cambodia.py, never pooled with the library-level deposits: settlement minus non-built with season in the model, six sensitivity variants.
+      The contrast excludes zero overall and does not survive restriction to the one genus found at
+      both poles.
     status: verified_suitable
     assessment:
       country: Cambodia
@@ -688,9 +698,13 @@ candidates:
       depth_source: not_applicable
       lineages: 3
       lineage_type: viral
-      evidence: Table 1 of the preprint read 2026-12-18.
+      evidence: >-
+        Table 1 read 2026-12-18 from the preprint and transcribed by
+        scripts/transcribe_cambodia_table1.py, then fitted by scripts/analyze_cambodia.py.
+        Three viral genera are assayed, below the five a lineage-level model needs, so this
+        deposit is fitted at its own grain and never pooled with the library-level ones.
     sample_size: >-
-      750 rodents across urban, semi-urban and rural interfaces over two seasons. Read from Table 1 of the preprint.
+      750 rodents across urban, semi-urban and rural interfaces over two seasons, giving 2,250 screenings and 78 positives across the three genera.
     grain: habitat_stratum
     title: >-
       Burden of rodent-borne viruses in rodents and zoonotic risk in humans
@@ -726,6 +740,9 @@ candidates:
       the same paper are human serology and are not rodent data at all.
 
   shandong_vector_surveillance:
+    fitted: >-
+      Fitted at habitat-stratum grain by scripts/analyze_shandong.py, never pooled with the library-level deposits: settlement minus non-built over seven pathogens, five sensitivity variants, one
+      published unassessable cell carried as such.
     status: verified_suitable
     assessment:
       country: China
@@ -737,12 +754,17 @@ candidates:
       - agricultural
       - industrial
       depth_source: not_applicable
-      lineages: 1
+      lineages: 2
       lineage_type: mixed
-      assayed_taxa: 5
-      evidence: From the abstract; Table 1 not yet extracted.
+      assayed_taxa: 7
+      evidence: >-
+        Table 1 transcribed 2026-12-19 by scripts/transcribe_shandong_table1.py and fitted by
+        scripts/analyze_shandong.py. The panel is seven pathogens, of which two are viral
+        (Hantavirus, Dabie bandavirus); the other five are bacterial, so they cannot enter a
+        likelihood defined over viral lineages. The earlier record said one viral lineage of
+        five assayed taxa and cited the abstract, which the transcription corrects.
     sample_size: >-
-      4,145 rodents from 593,563 trap-nights, 2012-2022; pathogen testing covers the 2020-2022 captures only. From the abstract; not verified against Table 1.
+      4,145 rodents from 593,563 trap-nights, 2012-2022; pathogen testing covers the 2020-2022 captures only. Table 1 carries 2,749 screenings in the arms that were fitted.
     grain: habitat_stratum
     title: >-
       Rodent Ecology and Etiological Investigation in China: Results from

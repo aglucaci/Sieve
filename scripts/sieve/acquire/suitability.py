@@ -116,6 +116,13 @@ class Assessment:
     criteria: list[CriterionResult] = field(default_factory=list)
     tier: str = "undetermined"
     rationale: str = ""
+    #: What was actually fitted from this candidate, if anything, as the
+    #: registry's `fitted:` field records it. A suitability report says what
+    #: a candidate cannot support, which on its own reads as "contributed
+    #: nothing": two tier-2 candidates are too coarse for the library-level
+    #: likelihood and are still fitted at their own grain, and that has to be
+    #: visible here or this file contradicts the paper.
+    fitted: str | None = None
 
     def failures(self) -> list[CriterionResult]:
         return [c for c in self.criteria if c.verdict == "fail"]
@@ -489,6 +496,7 @@ def assess_candidate(key: str, spec: dict[str, Any]) -> Assessment:
         criteria=results,
         tier=tier,
         rationale=rationale,
+        fitted=spec.get("fitted"),
     )
 
 
@@ -569,6 +577,19 @@ def report_markdown(assessments: list[Assessment]) -> str:
             lines.append(f"| {country} | {count} |")
     lines.append("")
 
+    fitted = [a for a in assessments if a.fitted]
+    if fitted:
+        lines.append(
+            f"{len(fitted)} of these candidates are fitted in the analysis: "
+            + ", ".join(f"`{a.key}`" for a in fitted)
+            + ". Failing a criterion below does not mean a candidate was "
+            "discarded -- it means the likelihood it cannot enter. Each "
+            "candidate's own entry records what was fitted instead."
+        )
+        # A Markdown table needs a blank line before its header row, or the
+        # paragraph above swallows it and the table renders as prose.
+        lines.append("")
+
     criterion_names = [c.name for c in assessments[0].criteria] if assessments else []
     lines.append("| Candidate | Country | Tier | " + " | ".join(criterion_names) + " |")
     lines.append("|---" * (3 + len(criterion_names)) + "|")
@@ -591,6 +612,9 @@ def report_markdown(assessments: list[Assessment]) -> str:
             lines.append("")
             lines.append(f"{item.rationale}")
             lines.append("")
+            if item.fitted:
+                lines.append(f"**Fitted:** {item.fitted}")
+                lines.append("")
             for criterion in item.criteria:
                 if criterion.verdict != "pass":
                     lines.append(
