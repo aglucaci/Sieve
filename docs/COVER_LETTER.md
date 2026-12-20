@@ -40,7 +40,7 @@ pre-specified gates test that and six further conditions before any model is
 fitted.
 
 Applied to every candidate deposit we could obtain, the result is a diagnosis
-with coordinates. Four deposits reached a model. None could answer the
+with coordinates. Five deposits reached a model. None could answer the
 question, and each failed at the same joint for a different mechanical reason:
 habitat was recorded for the animal while the sequencing unit was something
 else — destroyed by pooling in one case, placed at identical coordinates by
@@ -52,6 +52,18 @@ neither survives its own restriction: one rests entirely on a single
 pathogen with a well-described field reservoir, and the other on two viral
 genera detected in the urban arm and in no other — restricted to the one
 genus found at both poles it is a null.
+
+The fifth deposit is the one we would point a reviewer to first. It is the
+only one we found that holds both poles of the question — traps inside
+village houses and inside semi-intact forest in a national park — compares
+within a single host species across them, publishes a denominator behind
+every cell, and prints the third state itself rather than leaving absence to
+be inferred. Its contrast includes zero, and the only specification in which
+it does not is the one that treats a wild arm running from 0% to 11.9% as a
+single homogeneous rate. What stops it is not metadata at all: it screens
+one viral lineage where the question is about virus detection in general.
+We think that is the most useful result in the paper, because it shows the
+obstacle is narrower, and more fixable, than the other four suggest.
 
 We think this fits the Topic in three ways:
 

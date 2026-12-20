@@ -46,9 +46,16 @@ these nulls were close to inevitable: at He's own estimated effect size, that
 design excludes zero in 25% of replicates, so the larger of the two deposits
 could not have detected the effect it itself estimates. A design sweep finds no
 combination of library count and host overlap we simulated that reaches 80%
-power at that effect. A third deposit, published as habitat strata, carries the
-non-built arm the other two lack; its contrast excludes zero, but the
-exclusion rests entirely on one pathogen with a known field reservoir.
+power at that effect. Three further deposits, published as habitat strata,
+carry the non-built arm the other two lack. Two exclude zero, in opposite
+directions, and neither survives its own restriction: one rests entirely on
+a pathogen with a known field reservoir, the other on two genera found in
+the settlement arm and nowhere else. The third is the only deposit we found
+that holds both poles of the target contrast — traps inside village houses
+and inside semi-intact forest in a national park — and its contrast includes
+zero while pointing, if anything, the other way. The single specification in
+which it excludes zero is the one that treats its own heterogeneous wild arm
+as homogeneous.
 
 We conclude that the binding constraint is deposit design — the publication
 of habitat labels at the sequencing unit, and of explicit negatives — and not
@@ -162,10 +169,10 @@ habitat assignment rather than a study-level label, a host identification
 that supports the overlap condition in gate G5, and sequencing depth
 recoverable per library.
 
-Of twenty candidates, five were verified suitable, one suitable after a
+Of twenty-four candidates, six were verified suitable, one suitable after a
 documented repair, six verified unsuitable, four could be assessed from the
 literature alone, two were blocked by an inaccessible deposit, one published
-no usable artifact, and one was reachable but not pursued. Four reached a
+no usable artifact, and four were reachable but not pursued. Five reached a
 fitted model. The registry records the reason in each case, so the claim that
 public data cannot answer this question is auditable rather than asserted.
 
@@ -192,6 +199,18 @@ by `scripts/transcribe_cambodia_table1.py`. There the check is stronger than
 a single Total column: the interface columns must sum to the published
 Overall column, and the per-genus prevalences and per-interface any-virus
 rates stated in the abstract must each fall out of the transcribed cells.
+**Dubrulle et al. [16]** is transcribed from two supplementary tables by
+`scripts/transcribe_madagascar_tables.py`, and there the check is stronger
+again, because it identifies what the rows are: the seven habitat cells must
+sum to the single species line of the second table, which is what establishes
+that the habitat comparison is within one host species rather than across
+several. The same checks found an inconsistency in the source. One block of
+the published table sums to 74 positives where every other block of the same
+animals sums to 75, and the authors' own percentage column implies 29 rather
+than the printed 28 in one cell. The transcription keeps the printed value
+and records the discrepancy rather than repairing it silently; nothing in
+this paper depends on that block, which is a marginal over season rather
+than habitat.
 
 Host species strings are resolved against a controlled vocabulary. A library
 from a documented multi-species pool resolves to `mixed` and an unresolved
@@ -926,6 +945,82 @@ is silent about every other lineage — a narrower third state than the
 library deposits provide. And the non-built arm is village and farmland
 rather than wilderness, the same compression as Sun's single bucket.
 
+### A fifth deposit holds both arms, and returns a null
+
+Every deposit above answers a question near the one posed, because each holds
+one pole of settlement against wild and something adjacent to the other. One
+deposit does not have that defect. Dubrulle et al. [16] trapped small mammals
+across seven land-use types in northeastern Madagascar, from inside village
+houses to semi-intact forest inside Marojejy National Park, and screened them
+for an Anjozorobe-like hantavirus. The settlement arm is houses and the wild
+arm is protected forest: both poles of the estimand, in one sampling frame.
+
+The deposit also publishes the three states this project requires, and
+publishes them without being asked. Table S9 prints animals tested beside
+animals captured, so the 141 animals caught and never screened across eleven
+species are visible as never-screened rather than folded into the negatives;
+for the one bat captured and never screened, the authors print a dash in the
+prevalence column rather than a zero. Table S2 prints positives against a
+screened denominator for each habitat. Those seven cells sum to 75 of 794,
+which is exactly the *Rattus rattus* line of Table S9, so the habitat
+comparison is within a single host species present across the entire
+gradient — the structural condition gate G5 exists to test, met here rather
+than failed. The wild pole is a screened zero: no *R. rattus* taken in
+semi-intact forest tested positive, over 52 animals.
+
+Fitted at its own grain, settlement minus non-built is **−0.0417 (95% HDI
+−0.1270 to +0.0518)**, $p_{\mathrm{dir}}$ 0.895, converged at $\hat{R} =
+1.00$ with bulk ESS 2,184 and 3 divergences in 12,000 draws. The interval
+includes zero. The sign is negative: prevalence in villages (3 of 127) is
+lower than in the non-built arm, which is the opposite of the direction the
+urbanisation hypothesis predicts, and is the pattern the authors themselves
+report — this hantavirus is commonest in agroforest and rice paddy, not in
+houses.
+
+The model differs from the two stratum fits above in two ways that the
+deposit forces. There is no pathogen panel to shrink, one lineage having been
+assayed, so the hierarchical intercept is replaced by a single one. And there
+is a stratum-level random effect, which neither other fit needs: seven
+published strata map onto three habitat classes, and the strata within a
+class are not alike. The non-built arm runs 0 of 52 in semi-intact forest, 5
+of 100 in secondary forest and 14 of 118 in brushy regrowth. Treating 0% and
+11.9% as binomial noise around one rate would understate the uncertainty on
+precisely the arm the contrast depends on.
+
+That choice is not a matter of taste, and the sensitivity set is where it
+shows. Five of the six variants include zero, across every reading of what
+the wild pole should mean: semi-intact forest alone, −0.0216 (−0.1244,
++0.0651); the two forested strata without regrowth, −0.0200 (−0.0889,
++0.0457); regrowth and park without secondary forest, −0.0513 (−0.1716,
++0.0561); and every human-modified habitat against forest, +0.0183 (−0.1206,
++0.1551). The sixth excludes zero: **−0.0460 (−0.0858, −0.0049)**,
+$p_{\mathrm{dir}}$ 0.983. It is the fit with the stratum random effect
+removed. The only specification of this deposit that produces a signal is the
+one that denies the heterogeneity of its own reference arm, and the variant
+is in the set so that this is visible rather than argued.
+
+Two limits travel with it, and one of them is sharper than anything the other
+deposits impose. The assay is a targeted nested PCR for one hantavirus
+lineage, not a metatranscriptome, so each negative cell means negative *for
+that lineage* and is silent about every other — one lineage is below the
+threshold at which a lineage model is identified at all, which is why this
+deposit is fitted as a prevalence contrast and never pooled with the rest.
+And no covariate is adjusted for, because none can be: habitat, season,
+village, age and sex are published as separate marginals of the same 794
+animals, and no cell of habitat by season or habitat by village appears
+anywhere in the paper. The season adjustment that the Guillebaud fit carries
+is therefore unavailable here, and so is a village adjustment — which
+matters, since prevalence by village runs from 6.5% to 20%, a spread as wide
+as the habitat spread. If the three villages differ in the habitats
+surrounding them, some of what this contrast attributes to habitat belongs to
+village instead, and nothing published can separate the two.
+
+This is the deposit that comes closest to answering the question, and the
+reason it still cannot is no longer about habitat labels. It has both arms,
+one host species across them, real denominators and an explicit third state.
+What it lacks is breadth: one lineage, where the question is about virus
+detection in general. The constraint has moved, but it has not lifted.
+
 ### Model adequacy
 
 Held-out calibration tracks the diagonal for He across five site-held-out
@@ -946,10 +1041,12 @@ unusually complete — both publish explicit negatives, both publish
 per-library metadata — still cannot answer whether proximity to human
 settlement is associated with virus detection. One lacks a settlement arm,
 the other a wild arm, and each independently fails a pre-specified gate on
-the contrast it can form. A third, with the non-built arm the others lack,
-publishes it only as an aggregate stratum.
+the contrast it can form. Three further deposits carry the non-built arm the
+others lack, but two publish it only as an aggregate stratum, and the one
+that resolves it properly — down to protected forest, with a denominator and
+an explicit third state behind every cell — screens a single viral lineage.
 
-Read as a One Health diagnosis rather than as three separate disappointments,
+Read as a One Health diagnosis rather than as five separate disappointments,
 the pattern is consistent and specific. In every case the molecular layer is
 adequate and the ecological layer is lost at the same joint: habitat is
 recorded for the animal, and the sequencing unit is something else. Xiang's
@@ -1040,15 +1137,18 @@ We would make two concrete asks of the field, both cheap at deposition and
 impossible afterwards. **Publish habitat at the sequencing unit**, not only at
 the animal, and where pooling is unavoidable, make habitat a pooling key so
 the arms survive it. **Publish the screened panel alongside the hits**, so
-that an unobserved cell can be told from an untested one. Sun et al. show the
-second is already achievable in a surveillance table: their single dash
-meaning "no testing was conducted" is, in our registry of twenty candidate
-datasets, the only place an author printed the third state themselves.
+that an unobserved cell can be told from an untested one. Sun et al. and Dubrulle et al. show the
+second is already achievable without a change of assay or budget: Sun's
+single dash meaning "no testing was conducted", and Dubrulle's column of
+animals tested printed beside animals captured, with a dash for the one bat
+captured and never screened. In our registry of twenty-four candidate
+datasets they are the only two places an author printed the third state
+themselves, and both did it in a table rather than an archive.
 
-**Conclusion.** The honest summary of four deposits, eight model fits and
-twenty-five sensitivity variants is that we do not know whether virus
+**Conclusion.** The honest summary of five deposits, nine model fits and
+twenty-nine sensitivity variants is that we do not know whether virus
 detection differs by habitat, and that the deposits available cannot tell us.
-Two of the four converged contrasts excluded zero, and a third did so only
+Two of the five converged contrasts excluded zero, and a third did so only
 before its sampler had converged; none survives its own restriction. Sun's
 excluded zero on the strength of a single pathogen whose field reservoir is
 well described. Guillebaud's — the only positive one, and the only result here
@@ -1060,7 +1160,18 @@ at 500 post-warmup draws, which is why Figure 1 counts two and this
 paragraph three. That the same structural failure appears in a
 library deposit as a host-overlap failure and in a stratum deposit as a
 pathogen-overlap failure is the paper's point arriving twice by different
-routes. The nulls are not evidence of
+routes.
+
+Dubrulle's deposit is the instructive case, because it has none of those
+defects. It holds both poles of the estimand, compares within one host
+species, publishes a denominator behind every cell and prints the third
+state itself. Its contrast includes zero, and the one specification in which
+it does not is the one that treats a wild arm running from 0% to 11.9% as
+homogeneous. A deposit assembled to answer this question would look like
+that one with a metatranscriptome in place of a single-lineage PCR; the
+remaining gap is breadth of assay, not fragmentation of metadata. That is a
+narrower obstacle than the one the other four document, and a more
+tractable one. The nulls are not evidence of
 absence either: at the larger deposit's own shape and its own estimated
 effect, this analysis recovers that effect in a quarter of replicates, so what we
 have are underpowered designs rather than informative negatives. We think
@@ -1075,25 +1186,32 @@ better models, and the gap is measurable today.
 
 ## Figures
 
-The figures are one set covering all four deposits, not one set per deposit.
+The figures are one set covering all five deposits, not one set per deposit.
 Every panel that a deposit has a value for shows it, and a panel a deposit
-cannot populate names that deposit rather than dropping it silently: Sun's
-and Guillebaud's are tables of habitat strata, so they have no library-level
-sampling structure, no model ladder and no held-out folds, and they appear in
-the panels built on the contrast and its sensitivity. Counts in the figures are computed from the
+cannot populate names that deposit rather than dropping it silently: Sun's,
+Guillebaud's and Dubrulle's are tables of habitat strata, so they have no
+library-level sampling structure, no model ladder and no held-out folds, and
+they appear in the panels built on the contrast and its sensitivity. Counts in the figures are computed from the
 artifacts rather than written into the captions, so a figure cannot assert
-"neither deposit" while showing three.
+"neither deposit" while showing five. The same applies to the statement of
+which deposits hold both arms of the target contrast, which is computed from
+a property each deposit declares rather than inferred from the names of its
+habitat levels — the stratum deposits all label their reference arm
+`non_built`, and that arm is farmland in two of them and protected forest in
+the third.
 
 **Figure 1 — The result.**
-(a) Standardized habitat contrasts for all four deposits against zero. He,
+(a) Standardized habitat contrasts for all five deposits against zero. He,
 agricultural minus wild: 0.0045 (95% HDI −0.0082, 0.0157), p_direction 0.782.
 Xiang, settlement minus greenspace: 0.0590 (−0.0120, 0.1268), p_direction
 0.954. Sun, settlement minus non-built: −0.0023 (−0.0056, −0.0000),
 p_direction 1.00. Guillebaud, settlement minus non-built: 0.0439 (0.0265,
-0.0608), p_direction 1.00. The two library-level intervals include zero,
-marked by the shaded band; the two stratum deposits exclude it, in opposite
-directions, and each is undone by its own restriction — Sun's by dropping
-one pathogen, Guillebaud's by keeping only the genus present at both poles.
+0.0608), p_direction 1.00. Dubrulle, settlement minus non-built: −0.0417
+(−0.1270, 0.0518), p_direction 0.895. The two library-level intervals
+include zero, marked by the shaded band, and so does Dubrulle's; the
+remaining two stratum deposits exclude it, in opposite directions, and each
+is undone by its own restriction — Sun's by dropping one pathogen,
+Guillebaud's by keeping only the genus present at both poles.
 The effects differ by about two orders of magnitude, so on the shared linear
 axis Sun's interval is narrow enough to read from its printed value rather
 than its width, which the panel says. (b) The seven quality gates against the two
@@ -1104,9 +1222,11 @@ the primary model, so the estimates in (a) exist only under
 `--despite-gates`. Sun's deposit is a published table and does not pass
 through the gates at all, which the footnote states. (c) Libraries by habitat
 level against the target estimand: He holds agricultural (175) and wild (31),
-Xiang settlement (30) and greenspace (7). No deposit holds both arms of
-settlement versus wild. Sun and Guillebaud are named as absent from this
-panel, having strata rather than libraries. (d) Cells surviving each harmonization step. He goes
+Xiang settlement (30) and greenspace (7). No deposit with libraries holds
+both arms of settlement versus wild, which is what this panel can speak to;
+one stratum deposit, Dubrulle's, does hold both. Sun, Guillebaud and
+Dubrulle are named as absent from the panel, having strata rather than
+libraries. (d) Cells surviving each harmonization step. He goes
 from 24,378 source cells across 239 libraries to 20,188 assessable cells
 across 206; Xiang from 2,380 across 68 to 1,575 across 45, and to 703 across
 37 at lineage resolution. Habitat labelling is the lossy step in both.
@@ -1135,7 +1255,7 @@ bracketed.
 (a) Unadjusted per-library detection rates at each deposit's own poles.
 (b) The estimand itself: each deposit's posterior for its standardized
 habitat difference after g-computation to a common reference population at a
-new site and a new sequencing batch. All four deposits appear, the two
+new site and a new sequencing batch. All five deposits appear, the three
 stratum deposits included, because the difference is the one posterior every
 deposit has; mass on both
 sides of zero is an interval that contains it. (c) The standardized contrast
@@ -1150,8 +1270,8 @@ nothing. He: M0 −922.12, M1 −886.82, M2 −886.46, M3 −794.59; site alone 
 −182.10, a difference of 2.35 against dse 2.20 — not distinguishable.
 
 **Figure 4 — What could explain it away?**
-(a) Every prior variant and restriction that could be fitted, in all four
-deposits: 23 rows over 4 deposits, grouped and coloured by deposit
+(a) Every prior variant and restriction that could be fitted, in all five
+deposits: 29 rows over 5 deposits, grouped and coloured by deposit
 and separated by a rule. Each deposit is drawn against its own habitat poles,
 so rows are comparable within a colour and not across one. Among the
 library-level deposits all rows cross zero except Xiang's wide-prior variant
@@ -1165,7 +1285,13 @@ exclude it, and the sixth — the contrast restricted to arenavirus, the one
 genus detected at both poles — is −0.0036 (−0.0321, +0.0231) and crosses it.
 Hantavirus and HEV-C appear in that deposit's settlement arm and in no other,
 so they can contribute only a between-genus difference to a habitat
-contrast. (b) Overlap-only, the
+contrast. Dubrulle's six rows invert the pattern: five sit left of zero and
+all five cross it, across every reading of the wild pole from semi-intact
+forest alone (−0.0216, −0.1244 to +0.0651) to all human-modified habitat
+against forest (+0.0183, −0.1206 to +0.1551). The sixth excludes zero
+(−0.0460, −0.0858 to −0.0049) and is the one fit with the stratum random
+effect removed — the specification that treats a wild arm running 0 of 52,
+5 of 100 and 14 of 118 as a single homogeneous rate. (b) Overlap-only, the
 restriction that answers Figure 2b: He 0.0065 (−0.0087, 0.0202) over 4,851
 cells; Xiang 0.0583 (−0.0098, 0.1248) over 684 cells. Restricting to shared
 host species moves neither estimate materially. (c) Depth-matched: He 0.0057
@@ -1176,13 +1302,15 @@ so the rows above are not read as covering it.
 
 **Figure 5 — Is the model itself trustworthy?**
 (a) Convergence at the configured settings, every model of every deposit:
-8 fits, grouped by deposit. He M0, M1 and M3 pass; He M2 fails on R̂
+9 fits, grouped by deposit. He M0, M1 and M3 pass; He M2 fails on R̂
 1.0122 against the 1.01 threshold despite clearing ESS, and is drawn in the
 failure colour. Xiang M0 and M3 pass, Sun's single stratum model passes
 at R̂ 1.0000, and Guillebaud's passes at R̂ 1.0000 with bulk and tail ESS
 above 3,000 — but only after refitting at 4,000 draws and target_accept 0.97.
 At the Shandong settings it returned R̂ 1.02 and a tail ESS of 69 and failed
-these gates, which is recorded in `scripts/analyze_cambodia.py`. Bar colour is pass or fail; the label colour is the deposit. (b) Held-out calibration
+these gates, which is recorded in `scripts/analyze_cambodia.py`. Dubrulle's
+passes at R̂ 1.0000 with bulk ESS 2,184 and 3 divergences in 12,000 draws,
+below the 0.5% ceiling. Bar colour is pass or fail; the label colour is the deposit. (b) Held-out calibration
 across five site-held-out folds for He, in ten bins: predicted
 0.0022–0.0888 against observed 0.0030–0.0921. (c) Posterior predictive check — the weakest claim in
 the set, since it reproduces data the model was fitted to. (d) The Xiang
@@ -1252,7 +1380,7 @@ Every figure is accompanied by the source tables it was drawn from,
 under `results/report/tables/`, and every reported quantity is
 checked against those tables programmatically rather than transcribed.
 
-The four analysed deposits are public. **He et al. [8]**: supplementary
+The five analysed deposits are public. **He et al. [8]**: supplementary
 tables mmc1 and mmc2, with SRA RunInfo for PRJNA793740 and PRJNA795267
 supplying the per-library depth the published RPM values do not carry.
 **Xiang et al. [9]**: `OTUtable.xlsx` from the Figshare deposit, with the
@@ -1267,10 +1395,20 @@ variants. **Guillebaud et al. [15]**: Table 1, transcribed by
 `scripts/analyze_cambodia.py`, which also writes that deposit's six
 sensitivity variants. Its transcription is checked against the published
 Overall column and against four numbers the abstract states independently;
-a test enforces those too.
+a test enforces those too. **Dubrulle et al. [16]**: supplementary Tables S2
+and S9 of the published article, transcribed by
+`scripts/transcribe_madagascar_tables.py` and fitted by
+`scripts/analyze_madagascar.py`, which also writes that deposit's six
+sensitivity variants. The transcription is checked by requiring the seven
+habitat cells to sum to the species line of the second table, and by
+requiring every printed count to agree with its own printed percentage;
+the one cell that does not is recorded in the script as a discrepancy in
+the source. Tests enforce the transcription, the sensitivity set and the
+deposit's declaration that its reference arm contains a wild stratum, on
+which Figure 1's statement about which deposits hold both arms depends.
 
-The registry of all twenty candidate datasets screened, including the
-sixteen that did not reach a model and the recorded reason for each, is in
+The registry of all twenty-four candidate datasets screened, including the
+nineteen that did not reach a model and the recorded reason for each, is in
 `config/screening_candidates.yaml`.
 
 ---
@@ -1341,3 +1479,10 @@ sixteen that did not reach a model and the recorded reason for each, is in
     doi:10.1101/2025.02.09.25321973. Table 1 was read from the preprint full
     text (PMC11844583); Europe PMC returns HTTP 500 for the published record
     (PMC12772294), and the two carry the same table.
+
+16. Dubrulle J, Kauffman K, Soarimalala V, Randriamoria T, Goodman SM,
+    Herrera J, Nunn C, Tortosa P (2025). Effect of land-use on hantavirus
+    infection among introduced and endemic small mammals of Madagascar.
+    *Ecology and Evolution* 15(4):e70914. doi:10.1002/ece3.70914. PMC11975053,
+    CC BY. Preprint 2023, doi:10.1101/2023.12.24.573235. Supplementary Tables
+    S2 and S9 carry the per-habitat and per-species counts used here.
