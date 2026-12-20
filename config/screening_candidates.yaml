@@ -1121,8 +1121,10 @@ candidates:
       lineages: 1
       lineage_type: viral
       evidence: >-
-        Full text read 2026-12-20 from Europe PMC (PMC11975053, CC BY). Supplementary tables
-        S2 and S3 not retrieved, so the per-habitat denominators are not yet confirmed.
+        Full text read 2026-12-20 from Europe PMC (PMC11975053, CC BY). Supplementary
+        tables retrieved and read the same day: Table S2 publishes positive and tested
+        counts for all seven habitats, and Table S9 publishes tested and captured counts
+        per species, so both the denominators and the never-tested animals are in hand.
     title: >-
       Effect of Land-Use on Hantavirus Infection Among Introduced and Endemic Small Mammals
       of Madagascar
@@ -1168,16 +1170,37 @@ candidates:
       lineages, and this is the same ceiling Shandong (2) and Cambodia (3) hit. It could be
       fitted at its own grain as those two were.
 
-      THE OPEN QUESTION, and it is the one that decides the case: are the per-habitat
-      denominators published? The paper reports model coefficients, odds ratios and
-      post-hoc marginal probabilities by habitat, not cells. A contrast needs animals tested
-      and animals positive per habitat. Tables S2 and S3 are deposited as .xlsx with the
-      article and may carry them; they have NOT been retrieved, and nothing here may assume
-      what they contain. The data availability statement covers sequences only: "All genomic
-      information in this manuscript is available on NCBI."
+      THE DECIDING QUESTION IS NOW ANSWERED. The per-habitat denominators ARE published.
+      Table S2 (ECE3-15-e70914-s002.xlsx) gives positive and tested counts for all seven
+      habitats, transcribed here as positive/tested:
 
-      Until those tables are read, this is a lead, not a deposit. Do not cite it as either
-      a counterexample or a confirmation.
+        semi-intact forest   0/52
+        secondary forest     5/100
+        agroforest          18/116
+        brushy regrowth     14/118
+        agriculture         15/125
+        rice paddy          20/156
+        village              3/127
+
+      Those columns sum to 75/794, which is exactly the Rattus rattus line in Table S9
+      (9.45%, 794 tested). The habitat rows are therefore R. rattus alone, one host species
+      across the whole gradient, so the contrast is not confounded with species at all.
+
+      Table S9 (ECE3-15-e70914-s009.xlsx) carries the third state separately, per species,
+      as tested alongside captured: 1,213 tested of 1,218 non-native land mammals, 450 of
+      463 endemics, 227 of 350 bats. The authors even print a dash rather than a zero for
+      Coleura kibomalandy, 1 captured and 0 tested -- an unassessable cell written as
+      unassessable, which is the distinction this project is built on, made by the authors
+      themselves.
+
+      So Constraint 2 is satisfied, with the screened zero at the wild pole (0/52) being
+      precisely the cell that carries the claim. What remains is lineage breadth: one
+      lineage, which is why sieve assess still tiers this unusable, and why fitting it
+      would be a per-deposit prevalence contrast at its own grain like Shandong's, not a
+      lineage model.
+
+      This bears on Figure 1 panel c, which states that no deposit holds both arms. That
+      statement was written before this deposit was found and has not been revisited.
 
   spain_rathev_national:
     status: reachable

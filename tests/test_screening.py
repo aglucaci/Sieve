@@ -614,3 +614,30 @@ def test_a_habitat_comparison_counts_even_when_the_arms_are_not_named():
                         "urban and forest habitats.",
     })
     assert named["signals"]["named_arms"] is True
+
+
+def test_madagascar_habitat_cells_sum_to_its_species_line() -> None:
+    """The transcribed per-habitat counts must still reconcile.
+
+    Table S2's habitat rows are Rattus rattus alone: they sum to the
+    9.45% of 794 that Table S9 reports for that species. That identity
+    is what tells us the rows are one host and not a mixture, so a typo
+    in the transcription would silently change what the deposit is.
+    """
+    import re
+    from pathlib import Path
+
+    import yaml
+
+    root = Path(__file__).resolve().parent.parent
+    registry = yaml.safe_load(
+        (root / "config" / "screening_candidates.yaml").read_text())
+    note = registry["candidates"]["madagascar_marojejy_landuse"]["note"]
+    # The note is a folded YAML scalar: the more-indented table lines
+    # keep their relative indent of two spaces, not the eight in the file.
+    cells = re.findall(r"^ {2}[a-z][a-z\- ]+?\s+(\d+)/(\d+)$", note, re.M)
+    assert len(cells) == 7, cells
+    positive = sum(int(a) for a, _ in cells)
+    tested = sum(int(b) for _, b in cells)
+    assert (positive, tested) == (75, 794)
+    assert round(100 * positive / tested, 2) == 9.45
