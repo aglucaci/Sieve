@@ -56,3 +56,10 @@ venv/
 # Removed from version control on 2026-12-17 at the author's request; the
 # last tracked revision is still in git history if it is ever needed.
 manuscript/
+
+# Figures copied next to the manuscript by
+# scripts/sync_manuscript_figures.py. The PDFs are tracked: vector, small,
+# and what a journal asks for. The PNGs are not -- about half a megabyte
+# each, added again on every re-render, for a raster copy of a vector file
+# that one command regenerates.
+docs/figures/*.png

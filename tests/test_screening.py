@@ -532,3 +532,36 @@ def test_every_fitted_deposit_is_recorded_in_the_registry():
         # These never enter the library-level likelihood, and the record has
         # to say so: pooling them with He and Xiang would mix estimands.
         assert "never pooled" in reg[key]["fitted"]
+
+
+def test_manuscript_figures_folder_matches_its_manifest():
+    """Nothing in docs/figures/ may be there by hand.
+
+    The folder exists so the manuscript travels with its figures. The risk
+    is a file that was copied once and then outlived the analysis -- the
+    same failure as a hand-made results table. Every figure present must be
+    one the sync script recorded, and no figure the report could not
+    generate may have a file here at all: those render as a placeholder,
+    and a placeholder under a figure's name is the one file that could be
+    submitted by mistake.
+    """
+    import json
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parent.parent
+    folder = root / "docs" / "figures"
+    if not folder.exists():  # pragma: no cover - built by a committed script
+        pytest.skip("docs/figures not built in this checkout")
+
+    record = json.loads((folder / "MANIFEST.json").read_text())
+    recorded = {f["file"] for item in record["copied"] for f in item["files"]}
+    on_disk = {p.name for p in folder.glob("Figure*.*")}
+    assert on_disk <= recorded, sorted(on_disk - recorded)
+
+    not_generated = {item["figure"] for item in record["not_generated"]}
+    for name in not_generated:
+        assert not list(folder.glob(f"{name}.*")), name
+
+    # The PDFs are the tracked copy, so each recorded figure must have one.
+    for item in record["copied"]:
+        assert (folder / f"{item['figure']}.pdf").exists(), item["figure"]
