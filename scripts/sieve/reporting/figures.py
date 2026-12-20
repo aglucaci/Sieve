@@ -193,6 +193,7 @@ DISPLAY_NAMES = {
     "wuhan_shenzhen_megacities": "Xiang 2026 \u00b7 Wuhan\u2013Shenzhen",
     "shandong_vector_surveillance": "Sun 2024 \u00b7 Shandong",
     "cambodia_rodent_interfaces": "Guillebaud 2026 \u00b7 Cambodia",
+    "madagascar_marojejy_landuse": "Dubrulle 2025 \u00b7 Madagascar",
     "xin2025_guangdong": "Xin 2025 \u00b7 Guangdong",
 }
 
@@ -287,7 +288,8 @@ def _overall_contrast(store: ArtifactStore) -> dict[str, Any] | None:
     return {"dataset": _dataset_label(store), "exposed": exposed, "reference": reference,
             "mean": float(r["mean"]), "low": float(r["hdi_95_low"]),
             "high": float(r["hdi_95_high"]),
-            "p_direction": float(r.get("p_direction_positive", float("nan")))}
+            "p_direction": float(r.get("p_direction_positive", float("nan"))),
+            "reference_includes_wild": store.reference_includes_wild()}
 
 
 def figure1(store: ArtifactStore, style: dict[str, Any], out_dir: Path,
@@ -474,9 +476,14 @@ def figure1(store: ArtifactStore, style: dict[str, Any], out_dir: Path,
         # would have gone unnoticed.
         both = [n for n, c in arms.items()
                 if c.get("settlement", 0) > 0 and c.get("wild", 0) > 0]
+        # Scoped to this panel. It plots libraries, so it can only speak
+        # for the deposits that have libraries; a stratum deposit holding
+        # both poles is invisible here and was once contradicted by this
+        # very annotation.
         note = ("Target estimand is settlement versus wild;\n"
-                + ("no deposit holds both arms." if not both
-                   else f"{len(both)} of {len(arms)} hold both arms."))
+                + ("no deposit with libraries holds both arms." if not both
+                   else f"{len(both)} of {len(arms)} "
+                        f"{'holds' if len(both) == 1 else 'hold'} both arms."))
         ax.text(0.97, 0.97, note, transform=ax.transAxes, fontsize=5.5,
                 color="#B4503C" if not both else "#2F6B5E",
                 va="top", ha="right")
@@ -486,8 +493,8 @@ def figure1(store: ArtifactStore, style: dict[str, Any], out_dir: Path,
     ax.set_ylabel("Libraries")
     ax.set_title("Which arms exist where", fontsize=7)
     arms_caption = ("The question asks about settlement against wild. Each deposit\n"
-                    "holds one pole and something near the other, so each answers a\n"
-                    "nearby question instead of the one posed.")
+                    "plotted here holds one pole and something near the other, so\n"
+                    "each answers a nearby question instead of the one posed.")
     if absent_from_c:
         arms_caption += ("\n" + ", ".join(absent_from_c)
                          + (" is" if len(absent_from_c) == 1 else " are")
@@ -559,11 +566,19 @@ def figure1(store: ArtifactStore, style: dict[str, Any], out_dir: Path,
                  else f"{n_admissible} passes") + "."
               if n_gated else
               "None of them reaches the quality gates that decide admissibility.")
+    # Matching on the arm NAMES alone missed a deposit that holds both poles
+    # under a different vocabulary: a stratum deposit calls its reference
+    # `non_built`, which for two of them is farmland and for one is forest
+    # inside a national park. That deposit declares the difference, because
+    # the name cannot carry it.
     both_arms = [r for r in results
-                 if {r["exposed"], r["reference"]} == {"settlement", "wild"}]
+                 if {r["exposed"], r["reference"]} == {"settlement", "wild"}
+                 or (r["exposed"] == "settlement"
+                     and r.get("reference_includes_wild"))]
     third = ("No deposit holds both arms of the settlement-versus-wild question."
              if not both_arms else
-             f"{len(both_arms)} of {n} hold both arms of the "
+             f"{len(both_arms)} of {n} "
+             f"{'holds' if len(both_arms) == 1 else 'hold'} both arms of the "
              "settlement-versus-wild question.")
 
     fig.suptitle("Figure 1 \u00b7 The result", fontsize=9, y=0.975)

@@ -1102,7 +1102,13 @@ candidates:
       Nothing here is verified. Do not cite it, and do not plan on it.
 
   madagascar_marojejy_landuse:
-    status: reachable
+    fitted: >-
+      Fitted at habitat-stratum grain by scripts/analyze_madagascar.py, never pooled with the
+      library-level deposits: settlement minus non-built over seven published habitat strata of
+      one host species, with a stratum random effect because the non-built arm runs 0%, 5% and
+      11.9%, six sensitivity variants. The contrast is negative and includes zero, and the only
+      specification that excludes zero is the one that drops the stratum random effect.
+    status: verified_suitable
     grain: animal
     sample_size: >-
       1,681 terrestrial small mammals trapped and 1,663 tested, plus 350 bats of which 227
@@ -1199,8 +1205,22 @@ candidates:
       would be a per-deposit prevalence contrast at its own grain like Shandong's, not a
       lineage model.
 
+      FITTED 2026-12-20. The contrast is settlement minus non-built, standardised over the
+      stratum random effect: -0.0417, 95% HDI -0.1270 to +0.0518, p_direction 0.895, which
+      includes zero. It converged cleanly (R-hat 1.00, bulk ESS 2184, 3 divergences in 12,000).
+      The sign is negative: prevalence in villages is LOWER than in the non-built arm, which is
+      the opposite of the direction the urbanisation hypothesis predicts, and the authors
+      report the same pattern themselves.
+
+      Five of the six sensitivity variants include zero. The one that does not is "no stratum
+      random effect", -0.0460 [-0.0858, -0.0049] -- the specification that treats 0/52, 5/100
+      and 14/118 as binomial noise around a single rate. That variant is in the set precisely
+      so this is visible: the only reading of this deposit that yields a signal is the one that
+      denies the heterogeneity of its own wild arm.
+
       This bears on Figure 1 panel c, which states that no deposit holds both arms. That
-      statement was written before this deposit was found and has not been revisited.
+      statement was written before this deposit was found and is no longer true as written.
+      The manuscript has NOT been revised for it; see the deposit-count claims throughout.
 
   spain_rathev_national:
     status: reachable

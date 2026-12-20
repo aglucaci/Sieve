@@ -57,6 +57,7 @@ def sync(report_dir: Path, dest: Path = DEST) -> dict:
             "    --compare results/wuhan_shenzhen_megacities \\\n"
             "    --compare results/shandong_vector_surveillance \\\n"
             "    --compare results/cambodia_rodent_interfaces \\\n"
+            "    --compare results/madagascar_marojejy_landuse \\\n"
             "    --out-dir results/report"
         )
     manifest = json.loads(manifest_path.read_text())

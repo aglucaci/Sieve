@@ -218,6 +218,42 @@ sources:
       for the published record at PMC12772294; the two carry the same
       Table 1.
 
+  madagascar_marojejy_landuse:
+    tier: processed
+    enabled: true
+    kind: manual
+    title: "Dubrulle et al. 2025 Madagascar land-use gradient (analysed deposit)"
+    doi: "10.1002/ece3.70914"
+    preprint_doi: "10.1101/2023.12.24.573235"
+    note: >-
+      A habitat-stratum deposit, like shandong_vector_surveillance and
+      cambodia_rodent_interfaces and unlike the two library-level ones. It is
+      the only deposit in the registry that holds BOTH POLES of the estimand:
+      traps were set inside village houses and inside semi-intact forest in
+      Marojejy National Park, with five land-use types between them.
+      Table S2 publishes positives and animals screened for all seven
+      habitats, and those columns sum to exactly the Rattus rattus line of
+      Table S9, so the habitat rows are one host species across the whole
+      gradient. Table S9 publishes tested beside captured, which is where the
+      never-screened animals live: 141 of them across 11 species, including
+      one bat for which the authors print a dash rather than a zero.
+      Transcribed by scripts/transcribe_madagascar_tables.py and fitted by
+      scripts/analyze_madagascar.py.
+      Three limits travel with it. The assay is a targeted nested PCR for one
+      hantavirus lineage, not metatranscriptomic, so every negative cell means
+      negative for that lineage and says nothing about any other. The wild arm
+      pools semi-intact forest with secondary forest and brushy regrowth,
+      which run 0%, 5% and 11.9%, so the fit carries a stratum random effect
+      and a variant using the park arm alone. And habitat, season and village
+      are published as separate marginals of the same 794 animals, never
+      crossed, so neither season nor village can be adjusted for -- village
+      prevalence runs 6.5% to 20%, a spread as wide as the habitat spread,
+      and nothing published can separate the two.
+      One typo was found in Table S2 and is recorded rather than repaired in
+      the transcription script: the Season block's counts sum to 74 where
+      every other block sums to 75, and the authors' own percentage column
+      implies 29 rather than the printed 28 for the transitional season.
+
   btcn_virome_figshare:
     tier: processed
     enabled: false

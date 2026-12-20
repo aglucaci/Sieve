@@ -1241,6 +1241,8 @@ every deposit,
 sieve report --results-dir results/he2022_game_animals \
   --compare results/wuhan_shenzhen_megacities \
   --compare results/shandong_vector_surveillance \
+  --compare results/cambodia_rodent_interfaces \
+  --compare results/madagascar_marojejy_landuse \
   --out-dir results/report
 ```
 

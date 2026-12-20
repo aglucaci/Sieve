@@ -98,6 +98,15 @@ class ArtifactStore:
     def contrast_metadata(self) -> dict[str, Any] | None:
         return self.json("bayesian", "habitat_contrast_metadata.json")
 
+    def reference_includes_wild(self) -> bool:
+        """Whether the reference arm contains a genuinely wild stratum.
+
+        A library-level deposit names that arm ``wild`` and is read from the
+        level names alone, so the default is False and only a deposit whose
+        arm is named something else has to declare it.
+        """
+        return False
+
     def contrast_levels(self) -> tuple[str, str]:
         """The habitat pole names this run actually compared.
 
@@ -246,6 +255,10 @@ class StratumStore(ArtifactStore):
 
     def contrast_draws(self) -> pd.DataFrame | None:
         return self.table("analysis", "contrast_draws")
+
+    def reference_includes_wild(self) -> bool:
+        doc = self.json("analysis", "contrast.json") or {}
+        return bool(doc.get("reference_includes_wild", False))
 
     def sensitivity(self) -> pd.DataFrame | None:
         """Renamed to the column names the library-level sensitivity uses."""

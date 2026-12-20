@@ -504,7 +504,7 @@ def test_every_fitted_deposit_is_recorded_in_the_registry():
     `sieve assess` reports what each candidate *cannot* support, so a deposit
     that fails `library grain` and is nonetheless fitted at its own grain
     looked discarded. The registry's `fitted:` field is what the report reads
-    to say otherwise, and this pins it to the four deposits the manuscript
+    to say otherwise, and this pins it to the deposits the manuscript
     actually reports.
     """
     from pathlib import Path
@@ -521,11 +521,13 @@ def test_every_fitted_deposit_is_recorded_in_the_registry():
         "wuhan_shenzhen_megacities",
         "shandong_vector_surveillance",
         "cambodia_rodent_interfaces",
+        "madagascar_marojejy_landuse",
     }
 
     # A stratum deposit is fitted by its own script, and the record must name
     # the script that does it, so the claim is checkable from the file.
-    for key in ("shandong_vector_surveillance", "cambodia_rodent_interfaces"):
+    for key in ("shandong_vector_surveillance", "cambodia_rodent_interfaces",
+                "madagascar_marojejy_landuse"):
         script = f"scripts/analyze_{key.split('_')[0]}.py"
         assert script in reg[key]["fitted"]
         assert (root / script).exists()
@@ -641,3 +643,140 @@ def test_madagascar_habitat_cells_sum_to_its_species_line() -> None:
     tested = sum(int(b) for _, b in cells)
     assert (positive, tested) == (75, 794)
     assert round(100 * positive / tested, 2) == 9.45
+
+
+# ---------------------------------------------------------------------------
+# Madagascar: the third transcribed table, and the one that holds both poles
+# ---------------------------------------------------------------------------
+
+def _madagascar_module():
+    import importlib.util
+    from pathlib import Path
+
+    src = (Path(__file__).resolve().parent.parent / "scripts"
+           / "transcribe_madagascar_tables.py")
+    spec = importlib.util.spec_from_file_location("transcribe_madagascar", src)
+    mod = importlib.util.module_from_spec(spec)
+    # Importing runs the module's own reconciliation assertions.
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def test_madagascar_habitat_rows_reconcile_with_the_species_table() -> None:
+    """The identity that says what the habitat rows actually are.
+
+    Table S2's seven habitats must sum to the Rattus rattus line of Table S9.
+    If they stop doing so the rows are not one host species, and a contrast
+    drawn from them would be confounded with species rather than clean.
+    """
+    mod = _madagascar_module()
+    assert len(mod.HABITATS) == 7
+    assert int(mod.frame.n_screened.sum()) == 794
+    assert int(mod.frame.n_positive.sum()) == 75
+    assert mod.TABLE_S9["Rattus rattus"] == (794, 797)
+    assert set(mod.frame.host_species) == {"Rattus rattus"}
+
+
+def test_madagascar_keeps_both_poles_of_the_estimand() -> None:
+    """Both arms must survive the mapping into Sieve's own vocabulary.
+
+    This deposit is in the paper only because it holds a settlement arm and
+    a wild arm at once. A mapping change that collapsed either one would
+    make it an ordinary single-arm survey without anything failing loudly.
+    """
+    mod = _madagascar_module()
+    arms = set(mod.SIEVE_HABITAT.values())
+    assert {"settlement", "non_built"} <= arms
+    assert mod.SIEVE_HABITAT["Village"] == "settlement"
+    assert mod.SIEVE_HABITAT["Semi-intact forest"] == "non_built"
+    # The screened zero at the wild pole is the cell that carries the claim.
+    park = mod.frame[mod.frame.habitat_published == "Semi-intact forest"]
+    assert int(park.n_screened.iloc[0]) == 52
+    assert int(park.n_positive.iloc[0]) == 0
+    assert park.detection.iloc[0] == "negative"
+
+
+def test_madagascar_never_screened_animals_are_not_read_as_zeros() -> None:
+    """Captured minus tested is the third state, and it is not small here.
+
+    141 animals were caught and never screened. One species was never
+    screened at all, and the authors print a dash for it rather than a zero
+    -- which is this project's own distinction, made by somebody else.
+    """
+    mod = _madagascar_module()
+    species = mod.species
+    assert int(species.n_unassessable.sum()) == 141
+    never = species[species.n_tested == 0]
+    assert list(never.host_species) == ["Coleura kibomalandy"]
+    assert never.detection.iloc[0] == "unassessable"
+    # Every other species is a screened zero over a real denominator, which
+    # is a negative and must not be confused with the above.
+    screened_zero = species[(species.n_tested > 0) & (species.n_positive == 0)]
+    assert set(screened_zero.detection) == {"negative"}
+    assert len(screened_zero) == len(mod.TABLE_S9) - 2
+
+
+def test_madagascar_season_typo_stays_recorded_not_repaired() -> None:
+    """A flaw found in the source must not quietly disappear.
+
+    Table S2's Season block sums to 74 positives where every other block of
+    the same animals sums to 75, and the authors' own percentage column
+    implies 29 rather than the printed 28. The transcription keeps the
+    printed value and records the discrepancy; if someone 'fixes' the cell,
+    the record and the data stop agreeing and this fails.
+    """
+    mod = _madagascar_module()
+    season = mod.TABLE_S2_OTHER["Season"]
+    n, k, pct = season[mod.SEASON_TYPO["level"]]
+    assert k == mod.SEASON_TYPO["printed"] == 28
+    assert round(pct * n / 100) == mod.SEASON_TYPO["implied_by_percent"] == 29
+    assert sum(v[1] for v in season.values()) == 74
+
+
+def test_madagascar_fit_offers_every_reading_of_the_wild_pole() -> None:
+    """The pooled wild arm is a judgement call, so it must be inspectable.
+
+    The primary fit pools three strata running 0%, 5% and 11.9% into one
+    non-built arm, and only one of them is inside the national park. A
+    reader who doubts that pooling needs each narrower reading already
+    fitted, not an invitation to refit by hand.
+    """
+    import importlib.util
+    from pathlib import Path
+
+    import pandas as pd
+
+    src = (Path(__file__).resolve().parent.parent / "scripts"
+           / "analyze_madagascar.py")
+    spec = importlib.util.spec_from_file_location("analyze_madagascar", src)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+
+    frame = pd.DataFrame([
+        {"habitat_published": h, "habitat": c, "n_screened": n,
+         "n_positive": k, "detection": "positive" if k else "negative"}
+        for h, c, n, k in [
+            ("Semi-intact forest", "non_built", 52, 0),
+            ("Secondary forest", "non_built", 100, 5),
+            ("Brushy regrowth", "non_built", 118, 14),
+            ("Agroforest", "agricultural", 116, 18),
+            ("Agriculture", "agricultural", 125, 15),
+            ("Rice paddy", "agricultural", 156, 20),
+            ("Village", "settlement", 127, 3)]])
+
+    got = mod.variants(frame)
+    names = [n for n, _, _ in got]
+    assert names[0] == "all strata (primary)"
+    assert any("semi-intact forest alone" in n for n in names)
+    assert any("no stratum random effect" in n for n in names)
+
+    # Every variant must keep both poles, or the contrast it reports is not
+    # the contrast this deposit exists to provide.
+    for name, sub, _ in got:
+        arms = set(sub["habitat"])
+        assert {"settlement", "non_built"} <= arms, name
+
+    # The purest reading really is the park arm against the village arm.
+    _, park_only, _ = next(x for x in got if "semi-intact forest alone" in x[0])
+    wild = park_only[park_only.habitat == "non_built"]
+    assert list(wild.habitat_published) == ["Semi-intact forest"]

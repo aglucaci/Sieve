@@ -279,3 +279,47 @@ def test_every_glyph_the_figures_use_exists_in_the_figure_font():
                 plt.close(fig)
 
     assert not missing, "characters the figure font cannot draw:\n" + "\n".join(missing)
+
+
+def test_a_wild_reference_arm_is_declared_not_guessed(tmp_path) -> None:
+    """Figure 1's both-arms claim cannot be read off the arm names.
+
+    Every stratum deposit contrasts settlement against `non_built`, but that
+    arm is farmland for two of them and semi-intact forest inside a national
+    park for the third. The banner used to match on the literal pair
+    {settlement, wild}, so a deposit that really did hold both poles was
+    counted as holding neither and the figure asserted the opposite of its
+    own data. A deposit now says so, and the default stays False.
+    """
+    import json
+
+    from sieve.reporting.artifacts import ArtifactStore, StratumStore
+
+    root = tmp_path / "deposit"
+    (root / "analysis").mkdir(parents=True)
+    body = {"difference_mean": -0.04, "hdi_95_low": -0.13, "hdi_95_high": 0.05,
+            "contrast": {"exposed": "settlement", "reference": "non_built"}}
+    (root / "analysis" / "contrast.json").write_text(json.dumps(body))
+
+    # Absent means absent: a deposit that never declares it is not wild.
+    assert StratumStore(root).reference_includes_wild() is False
+    # A library-level deposit names the arm `wild` and never needs the flag.
+    assert ArtifactStore(root).reference_includes_wild() is False
+
+    (root / "analysis" / "contrast.json").write_text(
+        json.dumps({**body, "reference_includes_wild": True}))
+    assert StratumStore(root).reference_includes_wild() is True
+
+
+def test_madagascar_declares_its_wild_arm() -> None:
+    """The one deposit that holds both poles has to say so in its output.
+
+    Figure 1's headline sentence depends on this flag. If the fitter stops
+    emitting it the figure quietly reverts to claiming that no deposit holds
+    both arms, which is the error this test exists to catch.
+    """
+    from pathlib import Path
+
+    src = (Path(__file__).resolve().parent.parent / "scripts"
+           / "analyze_madagascar.py").read_text()
+    assert '"reference_includes_wild": True,' in src
