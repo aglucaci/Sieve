@@ -1445,6 +1445,22 @@ nineteen that did not reach a model and the recorded reason for each, is in
 
 ---
 
+## Author contributions
+
+Alexander G. Lucaci is the sole author and is responsible for the whole of
+the work. In CRediT terms: conceptualization, methodology, software, formal
+analysis, investigation, data curation, visualization, project
+administration, writing of the original draft, and writing through review
+and editing.
+
+---
+
+## Competing interests
+
+The author declares no competing financial or non-financial interests.
+
+---
+
 ## Funding
 
 This work received no external funding. No grant, contract, fellowship or

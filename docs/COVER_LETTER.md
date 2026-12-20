@@ -137,11 +137,11 @@ ORCID 0000-0002-6632-6156
    2026-12-20 to the manuscript byline, this letter, `CITATION.cff` and
    `pyproject.toml`. The funding statement is in the manuscript under
    its own heading and in this letter: no external funding, added
-   2026-12-20. Still absent: a department or division line, if the journal
-   requires one. The manuscript carries no competing-interests or author-
-   contributions section of its own -- both are declared in this letter
-   only -- which most journals collect on the submission form rather than
-   in the text, but some want in the manuscript.
+   2026-12-20. Competing interests and author contributions were added to
+   the manuscript the same day, each under its own heading, so the three
+   declarations now stand in the text as well as on a submission form.
+   Still absent: a department or division line, if the journal requires
+   one.
 
 5. **Repository.** Renamed to `aglucaci/Sieve` on 2026-12-19 so the code and
    the project share a name; the old `aglucaci/EvoNexus` URL 301-redirects and
