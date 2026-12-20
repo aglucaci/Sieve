@@ -1,15 +1,20 @@
-"""Build docs/MANUSCRIPT.docx from docs/MANUSCRIPT.md.
+"""Build docs/MANUSCRIPT.docx and docs/SUPPLEMENTARY.docx from Markdown.
 
 pandoc does the structure; this adds the manuscript typography pandoc has no
 opinion about (Letter, 1in margins, a serif body, journal-style table rules)
 and keeps inline code monospaced so flags and filenames stay distinguishable
 from prose.
 
+The figures are embedded from docs/figures/inline/, which
+scripts/sync_manuscript_figures.py writes at the page width. Build those
+first, or pandoc will drop every picture and say so.
+
 Run:  python scripts/make_manuscript_docx.py
 Needs: pandoc, python-docx.
 """
 from __future__ import annotations
 
+import re
 import subprocess
 import sys
 import tempfile
@@ -20,10 +25,23 @@ from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.oxml.ns import qn
 from docx.shared import Inches, Pt, RGBColor
 
-SRC = Path("docs/MANUSCRIPT.md")
-DST = Path("docs/MANUSCRIPT.docx")
+#: Each document and the file it becomes. The supplementary one carries the
+#: figures the main text points to rather than holding them itself.
+DOCUMENTS = ((Path("docs/MANUSCRIPT.md"), Path("docs/MANUSCRIPT.docx")),
+             (Path("docs/SUPPLEMENTARY.md"), Path("docs/SUPPLEMENTARY.docx")))
+#: Image links are written relative to the Markdown file, but pandoc
+#: resolves them against the working directory, so it is told where to look.
+RESOURCE_PATH = Path("docs")
 SERIF, MONO, BODY = "Times New Roman", "Menlo", 11
 USABLE = 9360  # dxa across Letter inside 1in margins
+NS_WP = "http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"
+NS_A = "http://schemas.openxmlformats.org/drawingml/2006/main"
+EMU_PER_IN = 914400
+#: pandoc sizes a picture to the text width of its own default reference
+#: document, which is narrower than the one this build sets. Left alone the
+#: figures sit inset from the margins they should meet.
+FIGURE_WIDTH_IN = 6.5
+FIGURE_MAX_HEIGHT_IN = 8.5
 
 
 def column_widths(n: int) -> tuple[int, ...]:
@@ -82,13 +100,14 @@ def rule(el, tag, sz):
         qn("w:space"): "0", qn("w:color"): "000000"}))
 
 
-def main() -> int:
-    if not SRC.exists():
-        print(f"missing {SRC}", file=sys.stderr)
+def build(src: Path, dst: Path) -> int:
+    if not src.exists():
+        print(f"missing {src}", file=sys.stderr)
         return 1
     with tempfile.TemporaryDirectory() as tmp:
         raw = Path(tmp) / "raw.docx"
-        subprocess.run(["pandoc", str(SRC), "-f", "gfm+tex_math_dollars", "-t", "docx",
+        subprocess.run(["pandoc", str(src), "-f", "gfm+tex_math_dollars",
+                        "-t", "docx", "--resource-path", str(RESOURCE_PATH),
                         "-o", str(raw)], check=True)
         d = docx.Document(str(raw))
 
@@ -187,8 +206,45 @@ def main() -> int:
         run._element.append(el)
     set_font(run, SERIF, 9)
 
-    d.save(str(DST))
-    print("wrote", DST)
+    # Span the text block this build actually sets, keeping the aspect
+    # ratio, and never run past the page.
+    for extent in d.element.body.findall(f".//{{{NS_WP}}}extent"):
+        cx, cy = int(extent.get("cx")), int(extent.get("cy"))
+        width = FIGURE_WIDTH_IN * EMU_PER_IN
+        height = cy * width / cx
+        if height > FIGURE_MAX_HEIGHT_IN * EMU_PER_IN:
+            height = FIGURE_MAX_HEIGHT_IN * EMU_PER_IN
+            width = cx * height / cy
+        extent.set("cx", str(round(width)))
+        extent.set("cy", str(round(height)))
+        # The drawing carries the same size a second time, on the shape.
+        graphic = extent.getparent()
+        for ext in graphic.findall(f".//{{{NS_A}}}ext"):
+            ext.set("cx", str(round(width)))
+            ext.set("cy", str(round(height)))
+
+    # A dropped picture is the failure this build can have without saying
+    # so: pandoc warns on stderr and carries on, and the document still
+    # looks finished. Every image link in the source must have become an
+    # inline shape.
+    wanted = len(re.findall(r"^!\[", src.read_text(), re.M))
+    got = len(d.element.body.findall(f".//{{{NS_WP}}}inline"))
+    if got != wanted:
+        print(f"{src}: {wanted} image links but {got} embedded; build the "
+              f"inline figures first with "
+              f"scripts/sync_manuscript_figures.py", file=sys.stderr)
+        return 1
+
+    d.save(str(dst))
+    print(f"wrote {dst} ({got} figures embedded)")
+    return 0
+
+
+def main() -> int:
+    for src, dst in DOCUMENTS:
+        rc = build(src, dst)
+        if rc:
+            return rc
     return 0
 
 

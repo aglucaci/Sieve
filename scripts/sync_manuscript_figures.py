@@ -40,6 +40,21 @@ from pathlib import Path
 DEST = Path("docs/figures")
 FORMATS = ("pdf", "png")
 
+#: Where the inline copies go. The manuscript embeds these, not the 400 dpi
+#: originals: at about half a megabyte each those are untracked, so a
+#: manuscript that referenced them would show broken images in a fresh
+#: checkout and could not be rebuilt without re-running the whole pipeline.
+INLINE_DIR = "inline"
+INLINE_WIDTH_PX = 1500
+#: Flat-colour plots quantise well. 256 colours keeps the text crisp and
+#: costs a little banding on the continuous colour bars, which is a fair
+#: trade for roughly a quarter of the bytes; the tracked PDFs are the
+#: submission-grade copies and are untouched by this.
+INLINE_COLOURS = 256
+#: US Letter with the one-inch margins the Word build sets.
+TEXT_WIDTH_IN = 6.5
+MAX_HEIGHT_IN = 8.5
+
 #: The report numbers its own figures in the order it draws them; the
 #: manuscript numbers the supplementary ones separately. Copying under the
 #: report's name left `Figure6.pdf` in the manuscript folder as the file the
@@ -59,6 +74,33 @@ STANDALONE = (
                   "/FigureS4_shandong"),
      "build": "PYTHONPATH=scripts python scripts/figure_shandong.py"},
 )
+
+
+def write_inline(src: Path, dest: Path) -> dict:
+    """Write a page-sized copy of a figure for embedding in the document.
+
+    The DPI is chosen so that the image lands at the text width without any
+    sizing attribute in the Markdown: pandoc reads the pHYs chunk and sizes
+    the picture from it, so the figure fits the page by construction rather
+    than by a number repeated in every image link.
+    """
+    from PIL import Image
+
+    im = Image.open(src).convert("RGB")
+    width_in = TEXT_WIDTH_IN
+    height_in = im.height * width_in / im.width
+    if height_in > MAX_HEIGHT_IN:
+        width_in = MAX_HEIGHT_IN * im.width / im.height
+        height_in = MAX_HEIGHT_IN
+    height_px = round(im.height * INLINE_WIDTH_PX / im.width)
+    small = im.resize((INLINE_WIDTH_PX, height_px), Image.LANCZOS)
+    dpi = INLINE_WIDTH_PX / width_in
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    small.quantize(colors=INLINE_COLOURS, method=Image.MEDIANCUT).save(
+        dest, "PNG", optimize=True, dpi=(dpi, dpi))
+    return {"file": f"{INLINE_DIR}/{dest.name}",
+            "bytes": dest.stat().st_size,
+            "renders_at_in": [round(width_in, 2), round(height_in, 2)]}
 
 
 def digest(path: Path) -> str:
@@ -102,6 +144,9 @@ def sync(report_dir: Path, dest: Path = DEST) -> dict:
             shutil.copy2(src, dest / f"{label}.{ext}")
             files.append({"file": f"{label}.{ext}", "sha256_16": digest(src),
                           "bytes": src.stat().st_size})
+            if ext == "png":
+                files.append(write_inline(
+                    src, dest / INLINE_DIR / f"{label}.png"))
         copied.append({"figure": label, "report_name": name,
                        "n": entry.get("n"), "files": files})
 
@@ -116,6 +161,9 @@ def sync(report_dir: Path, dest: Path = DEST) -> dict:
             files.append({"file": f"{extra['label']}.{ext}",
                           "sha256_16": digest(src),
                           "bytes": src.stat().st_size})
+            if ext == "png":
+                files.append(write_inline(
+                    src, dest / INLINE_DIR / f"{extra['label']}.png"))
         if files:
             copied.append({"figure": extra["label"],
                            "source": str(extra["stem"]), "files": files})
@@ -132,6 +180,10 @@ def sync(report_dir: Path, dest: Path = DEST) -> dict:
         if stale.name not in live:
             stale.unlink()
             removed.append(stale.name)
+    for stale in sorted((dest / INLINE_DIR).glob("Figure*.png")):
+        if f"{INLINE_DIR}/{stale.name}" not in live:
+            stale.unlink()
+            removed.append(f"{INLINE_DIR}/{stale.name}")
 
     record = {
         "generated_utc": datetime.now(UTC).isoformat(timespec="seconds"),

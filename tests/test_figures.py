@@ -338,21 +338,24 @@ def test_supplementary_figures_are_numbered_once_each_and_in_order() -> None:
     import re
     from pathlib import Path
 
-    doc = (Path(__file__).resolve().parent.parent
-           / "docs" / "MANUSCRIPT.md").read_text()
+    docs = Path(__file__).resolve().parent.parent / "docs"
+    doc = (docs / "MANUSCRIPT.md").read_text()
+    supp = (docs / "SUPPLEMENTARY.md").read_text()
 
-    # One spelling only. The other is what created the collision.
+    # One spelling only, in both documents. The other created the collision.
     assert "Supplementary Figure" not in doc
+    assert "Supplementary Figure" not in supp
 
-    captions = re.findall(r"^\*\*Figure (S\d+) \u2014 ", doc, re.M)
+    # The legends live in the supplementary document, in order, and nowhere
+    # else: a legend left behind in the manuscript would be a second copy
+    # free to drift from this one.
+    captions = re.findall(r"^\*\*Figure (S\d+) \u2014 ", supp, re.M)
     assert captions == ["S1", "S2", "S3", "S4"], captions
+    assert not re.findall(r"^\*\*Figure S\d+ \u2014 ", doc, re.M)
 
-    # Each must be cited in the body, before the captions begin, and the
-    # numbering must follow the order a reader meets them in. Mentions after
-    # the captions -- the availability statement naming build commands --
-    # are references to a figure already introduced, not new citations.
-    body = doc[:min(m.start() for m in
-                    re.finditer(r"^\*\*Figure S\d+ \u2014 ", doc, re.M))]
+    # Each must still be cited in the manuscript body, before the pointer
+    # to the supplementary document, in the order a reader meets them.
+    body = doc[:doc.index("The supplementary figures are in a separate")]
     first_seen: list[str] = []
     for m in re.finditer(r"Figure (S\d+)", body):
         if m.group(1) not in first_seen:
@@ -421,3 +424,67 @@ def test_drawn_titles_use_the_manuscript_label_not_the_internal_key() -> None:
         for other in ("S1", "S2", "S3", "S4"):
             if other != label:
                 assert f"Figure {other}" not in src, (script, other)
+
+
+def test_every_figure_is_embedded_beside_its_own_legend() -> None:
+    """A figure and its legend must travel as a pair in the built document.
+
+    The manuscript used to name its figures and ship them separately, so a
+    reader had to match legend to file by hand and a renumbering could put
+    a legend under the wrong picture without anything failing. Each picture
+    is now checked to be followed by the legend that belongs to it.
+    """
+    import re
+    import zipfile
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parent.parent
+    expected = {"docs/MANUSCRIPT.docx": ["Figure 1", "Figure 2", "Figure 3",
+                                         "Figure 4", "Figure 5"],
+                # S2 was never generated, so it has a legend and no picture.
+                "docs/SUPPLEMENTARY.docx": ["Figure S1", "Figure S3",
+                                            "Figure S4"]}
+    for name, want in expected.items():
+        path = root / name
+        assert path.exists(), name
+        xml = zipfile.ZipFile(path).read("word/document.xml").decode()
+        paras = re.findall(r"<w:p[ >].*?</w:p>", xml, re.S)
+
+        followed = []
+        for i, p in enumerate(paras):
+            if "<wp:inline" not in p:
+                continue
+            for q in paras[i + 1:]:
+                text = "".join(
+                    re.findall(r"<w:t[^>]*>([^<]*)</w:t>", q)).strip()
+                if text:
+                    followed.append(text)
+                    break
+        assert len(followed) == len(want), (name, len(followed), len(want))
+        for text, label in zip(followed, want):
+            assert text.startswith(f"{label} \u2014 "), (name, label, text[:40])
+
+        # Sized to the text block this build sets, not to pandoc's default.
+        widths = {int(m.group(1)) for m in
+                  re.finditer(r'<wp:extent cx="(\d+)"', xml)}
+        assert widths == {round(6.5 * 914400)}, (name, widths)
+
+
+def test_the_inline_figures_are_small_enough_to_track() -> None:
+    """The embedded copies are tracked, so their size is a real cost.
+
+    The 400 dpi originals are about half a megabyte each and stay
+    untracked. These are what the documents embed and what a fresh
+    checkout needs, so they are kept small on purpose; this fails if that
+    stops being true rather than letting the repository grow quietly.
+    """
+    from pathlib import Path
+
+    inline = (Path(__file__).resolve().parent.parent
+              / "docs" / "figures" / "inline")
+    files = sorted(inline.glob("Figure*.png"))
+    assert files, "no inline figures; run scripts/sync_manuscript_figures.py"
+    total = sum(f.stat().st_size for f in files)
+    assert total < 2 * 1024 * 1024, f"{total/1024/1024:.2f} MB in {inline}"
+    for f in files:
+        assert f.stat().st_size < 400 * 1024, f.name

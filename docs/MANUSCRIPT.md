@@ -1205,6 +1205,8 @@ habitat levels — the stratum deposits all label their reference arm
 `non_built`, and that arm is farmland in two of them and protected forest in
 the third.
 
+![Figure 1](figures/inline/Figure1.png)
+
 **Figure 1 — The result.**
 (a) Standardized habitat contrasts for all five deposits against zero. He,
 agricultural minus wild: 0.0045 (95% HDI −0.0082, 0.0157), p_direction 0.782.
@@ -1236,6 +1238,8 @@ from 24,378 source cells across 239 libraries to 20,188 assessable cells
 across 206; Xiang from 2,380 across 68 to 1,575 across 45, and to 703 across
 37 at lineage resolution. Habitat labelling is the lossy step in both.
 
+![Figure 2](figures/inline/Figure2.png)
+
 **Figure 2 — Is the comparison admissible?** Sun's deposit is named in every
 caption rather than dropped: as a table of habitat strata it has no libraries,
 so it can populate no panel here.
@@ -1256,6 +1260,8 @@ the observed direction. (d) The exclusion waterfall for both deposits on a
 shared log axis, source records through to assessable cells, with libraries
 bracketed.
 
+![Figure 3](figures/inline/Figure3.png)
+
 **Figure 3 — How the estimate is built.**
 (a) Unadjusted per-library detection rates at each deposit's own poles.
 (b) The estimand itself: each deposit's posterior for its standardized
@@ -1273,6 +1279,8 @@ scale for each and a shared axis would invite a comparison that means
 nothing. He: M0 −922.12, M1 −886.82, M2 −886.46, M3 −794.59; site alone buys
 0.4 ELPD, habitat plus host-by-family buys 91.9. Xiang: M0 −184.45, M3
 −182.10, a difference of 2.35 against dse 2.20 — not distinguishable.
+
+![Figure 4](figures/inline/Figure4.png)
 
 **Figure 4 — What could explain it away?**
 (a) Every prior variant and restriction that could be fitted, in all five
@@ -1305,6 +1313,8 @@ over 9,604 cells, Xiang 0.0706 over 304. Not explained by sequencing effort.
 since all 239 He and all 68 Xiang libraries are pools. Shown in its own panel
 so the rows above are not read as covering it.
 
+![Figure 5](figures/inline/Figure5.png)
+
 **Figure 5 — Is the model itself trustworthy?**
 (a) Convergence at the configured settings, every model of every deposit:
 9 fits, grouped by deposit. He M0, M1 and M3 pass; He M2 fails on R̂
@@ -1326,57 +1336,11 @@ gates. Held-out performance per fold, which this panel replaces, is in the
 source tables: He Brier 0.0151–0.0195, mean lpd −0.0722 to −0.0920, AUC
 0.726–0.825; Xiang mean lpd −0.2655, Brier 0.0744, AUC 0.786.
 
-**Figure S1 — Cross-host connectivity.** Generated for both
-library-level deposits. (a, b) The posterior matrix C(i,j) takes one deposit
-per panel: it is a deposit's species against themselves, so no single heatmap
-can hold more than one, and the colour scales are independent. (c) Observed
-against the marginal null for both deposits together, on log axes — the
-deposits differ about fiftyfold in level, and on linear axes He's 306 pairs
-collapsed into the corner. All 306 He pairs sit above the null, at a median
-3.5×; all 6 Xiang pairs sit above it at a median 1.0×, which is to say barely.
-A null that removes the host × family term is not a null of no transmission,
-and nothing in the panel measures transmission. (d) Connectivity against host
-relatedness is left uncomputed: no host phylogeny was supplied. With two to
-three host species per deposit after the contrast restriction the figure is
-too thin to carry a conclusion, and is supplementary for that reason.
-
-**Figure S2 — Viral evolutionary structure.** Not generated.
-Neither deposit provides sequence data through the current acquisition path,
-so the subworkflow's entry condition was never met. The page states what the
-figure would have answered, what is missing, and the three conditions that
-would produce it: sequences deposited alongside library-level habitat and
-host assignment, at least eight lineages clearing the eligibility gate in two
-or more resolved host species each, and the external tools available to the
-run. It is a placeholder that names its own requirements rather than an empty
-panel.
-
-**Figure S3 — What design would be needed. Synthetic data.**
-Every value on this page comes from `scripts/simulate_study.py` under the
-parameters in `config/simulation.yaml`; none of it estimates a real habitat
-effect. (a) Recovery: posterior means and 95% intervals against the habitat
-effect that generated each dataset, confirming the estimator returns what
-was put in before it is used to ask what a deposit would need. (b, c) The
-proportion of replicates excluding zero against libraries per arm, one panel
-per effect size, with one line per host-overlap band and a dotted line at
-80%; 32 replicates per point. Host overlap is the quantity gate G5 scores,
-and 29% is He's realised value against the 30% floor. (d) The same
-proportion at an effect of 0.35 on the logit, as a grid of host overlap
-against libraries per arm, each cell labelled. Stars mark where the two
-library-level deposits actually sit, placed by their own smaller arm and
-realised overlap — He at 83 libraries and 29%, Xiang at 7 and 96% — clipped
-to the grid edge where they fall outside it. Neither lands in the region
-where the design would work.
-
-**Figure S4 — Shandong: a non-built arm, and what carries it.**
-(a) Every pathogen × habitat cell with its denominator, as animals positive
-(%) with 95% Wilson intervals; the untested cell is labelled rather than
-plotted as zero. (b) The standardized settlement-minus-non-built contrast and
-its sensitivity variants: the primary row excludes zero, and dropping
-hantavirus returns it across zero. (c) Screening effort by stratum — urban
-residential contributes 324 animal-screenings against rural residential's
-5,284, so "settlement" here is village housing more than city blocks.
-(d) Hantavirus alone, 38/394 in farmland and forest against 0/90 in urban
-housing.
+The supplementary figures are in a separate document,
+`docs/SUPPLEMENTARY.md`, with their legends: Figure S1, cross-host
+connectivity; Figure S2, viral evolutionary structure, which was not
+generated and says so; Figure S3, the design requirement; and Figure S4,
+the Shandong strata.
 
 ---
 
@@ -1410,7 +1374,12 @@ then copies the whole set into `docs/figures/` under the names the text
 uses, records the source and a digest of each file, and refuses to copy a
 figure the manifest marks as not generated — which is why Figure S2 is
 absent from that folder and listed there as missing rather than present as
-a placeholder.
+a placeholder. It also writes `docs/figures/inline/`, the page-width copies
+the documents embed; those are tracked, the 400 dpi originals are not, and
+the vector PDFs beside them are the submission-grade copies.
+`python scripts/make_manuscript_docx.py` builds `docs/MANUSCRIPT.docx` and
+`docs/SUPPLEMENTARY.docx` from the Markdown, and fails rather than
+publishing a document with a figure silently dropped.
 
 The five analysed deposits are public. **He et al. [8]**: supplementary
 tables mmc1 and mmc2, with SRA RunInfo for PRJNA793740 and PRJNA795267
