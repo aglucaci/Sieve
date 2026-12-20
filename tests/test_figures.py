@@ -323,3 +323,101 @@ def test_madagascar_declares_its_wild_arm() -> None:
     src = (Path(__file__).resolve().parent.parent / "scripts"
            / "analyze_madagascar.py").read_text()
     assert '"reference_includes_wild": True,' in src
+
+
+def test_supplementary_figures_are_numbered_once_each_and_in_order() -> None:
+    """Two figures once shared the label S1, and two more shared S2.
+
+    The manuscript spelled the same position two ways -- "Supplementary
+    Figure 1" for one figure and "Figure S1" for a different one -- so a
+    reader following a citation reached the wrong figure, and one cited
+    figure had no caption at all. This pins the whole scheme: one spelling,
+    each number captioned exactly once, every caption cited exactly once,
+    and citations and captions both running in ascending order.
+    """
+    import re
+    from pathlib import Path
+
+    doc = (Path(__file__).resolve().parent.parent
+           / "docs" / "MANUSCRIPT.md").read_text()
+
+    # One spelling only. The other is what created the collision.
+    assert "Supplementary Figure" not in doc
+
+    captions = re.findall(r"^\*\*Figure (S\d+) \u2014 ", doc, re.M)
+    assert captions == ["S1", "S2", "S3", "S4"], captions
+
+    # Each must be cited in the body, before the captions begin, and the
+    # numbering must follow the order a reader meets them in. Mentions after
+    # the captions -- the availability statement naming build commands --
+    # are references to a figure already introduced, not new citations.
+    body = doc[:min(m.start() for m in
+                    re.finditer(r"^\*\*Figure S\d+ \u2014 ", doc, re.M))]
+    first_seen: list[str] = []
+    for m in re.finditer(r"Figure (S\d+)", body):
+        if m.group(1) not in first_seen:
+            first_seen.append(m.group(1))
+    assert first_seen == ["S1", "S2", "S3", "S4"], first_seen
+
+
+def test_every_supplementary_figure_reaches_the_manuscript_folder() -> None:
+    """A cited figure must travel with the manuscript, or be named missing.
+
+    Two supplementary figures are written by their own scripts into their
+    own directories rather than by `sieve report`. They were cited in the
+    text and absent from docs/figures/, so the manuscript folder was
+    incomplete in a way nothing checked.
+    """
+    import json
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parent.parent
+    manifest = json.loads((root / "docs" / "figures" / "MANIFEST.json").read_text())
+    present = {c["figure"] for c in manifest["copied"]}
+    missing = {s["figure"] for s in manifest["not_generated"]}
+
+    # Every supplementary figure is accounted for, as a file or as a reason.
+    assert {"S1", "S2", "S3", "S4"} <= {
+        f.removeprefix("Figure") for f in present | missing}
+    # The report's own numbering must not leak into the folder.
+    assert not {f for f in present | missing if f in ("Figure6", "Figure7")}
+    # A figure that was not generated is named, never copied.
+    assert "FigureS2" in missing and "FigureS2" not in present
+    for name in present:
+        for f in (root / "docs" / "figures").glob(f"{name}.pdf"):
+            assert f.stat().st_size > 0
+
+
+def test_drawn_titles_use_the_manuscript_label_not_the_internal_key() -> None:
+    """The label printed on a figure is the one a reader matches to the text.
+
+    The report numbers its own figures 1-7 and drew "Figure 6" on the page
+    that the manuscript cites as Figure S1, so the file delivered under the
+    supplementary name carried a different number on its face. The artifact
+    key stays Figure6 -- it names source tables throughout the module -- but
+    nothing a reader sees may use it.
+    """
+    from pathlib import Path
+
+    from sieve.reporting.figures import DISPLAY_NAMES  # noqa: F401
+
+    root = Path(__file__).resolve().parent.parent
+    figures = (root / "scripts" / "sieve" / "reporting" / "figures.py").read_text()
+    for drawn in ("Figure 6 \u00b7", "Figure 7 \u00b7",
+                  '"Figure 6:', '"Figure 7:'):
+        assert drawn not in figures, drawn
+    assert "Figure S1 \u00b7 Posterior cross-host connectivity" in figures
+    assert "Figure S2 \u00b7 Viral evolutionary structure" in figures
+
+    # The two standalone scripts must agree with their own filenames. They
+    # write the separator as a source escape where figures.py writes it
+    # literally, so compare on a source with escapes decoded.
+    for script, label in (("figure_simulation.py", "S3"),
+                          ("figure_shandong.py", "S4")):
+        raw = (root / "scripts" / script).read_text()
+        src = raw.encode().decode("unicode_escape")
+        assert f"Figure {label} \u00b7" in src, script
+        assert f"FigureS{label[1]}_" in raw, script
+        for other in ("S1", "S2", "S3", "S4"):
+            if other != label:
+                assert f"Figure {other}" not in src, (script, other)

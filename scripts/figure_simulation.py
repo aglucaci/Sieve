@@ -1,4 +1,4 @@
-"""Figure S2 -- what a deposit would have to look like.
+"""Figure S3 -- what a deposit would have to look like.
 
 The study's finding is that no public deposit can answer the question. This
 figure answers the question that raises: what would one need? Panel (a) shows
@@ -44,7 +44,7 @@ def main() -> int:
     fig = plt.figure(figsize=(STYLE["width_mm"] / 25.4, STYLE["height_mm"] / 25.4))
     gs = GridSpec(2, 2, figure=fig, hspace=0.95, wspace=0.42,
                   top=0.845, bottom=0.185, left=0.115, right=0.96)
-    fig.suptitle("Figure S2 \u00b7 Synthetic deposits: what the comparison would require",
+    fig.suptitle("Figure S3 \u00b7 Synthetic deposits: what the comparison would require",
                  fontsize=9, fontweight="bold", y=0.955)
     fig.text(0.5, 0.905,
              "The estimator recovers a known effect, but no design in this grid detects a realistic one: "
@@ -146,10 +146,10 @@ def main() -> int:
              "config/simulation.yaml.\nNo value on this page is an estimate of a real habitat effect.",
              ha="center", va="center", fontsize=5.6, color="#8A4B52", style="italic")
 
-    path = OUT / "FigureS2_design.png"
+    path = OUT / "FigureS3_design.png"
     fig.savefig(path, dpi=STYLE.get("dpi", 400))
     fig.savefig(path.with_suffix(".pdf"))
-    piv.to_parquet(OUT / "FigureS2_power_grid.parquet")
+    piv.to_parquet(OUT / "FigureS3_power_grid.parquet")
     print(f"wrote {path}")
     return 0
 

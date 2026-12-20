@@ -526,7 +526,10 @@ libraries, one from each species, would both be positive for under the fitted
 model. **It is not a transmission rate, a contact rate, or evidence of
 host-to-host spillover.** Two species can share expected detections because
 they share an environment, a diet, a sequencing batch, or a common viral
-family. Every artifact this stage writes carries that statement.
+family. Every artifact this stage writes carries that statement. The fitted
+matrices and their permutation null are in Figure S1, which is supplementary
+because two to three host species per deposit after the contrast restriction
+is too thin to carry a conclusion.
 
 ### The evolutionary subworkflow, and why it produced nothing
 
@@ -568,7 +571,9 @@ limitation that belongs in Methods rather than a feature that belongs in a
 figure, and because the condition it failed is the same Constraint 2 that
 governs everything else here: the sequences and the screening frame are
 deposited separately, by different conventions, and joining them is not
-possible from what is public.
+possible from what is public. Figure S2 is the placeholder this produced: it
+states what the figure would have answered and the three conditions that
+would generate it, rather than standing as an empty panel.
 
 Its control flow is nonetheless tested end to end against a harness standing
 in for MAFFT, IQ-TREE and HyPhy, which is how we know that a missing tool is
@@ -808,7 +813,7 @@ or 60 if the overlap is high and one accepts 75%.
 
 We state this plainly because it is the most useful number in the paper for
 anyone designing the next deposit, and because it is a number no reanalysis
-of existing deposits could have produced. Figure S2 plots the grid.
+of existing deposits could have produced. Figure S3 plots the grid.
 
 ### The one apparent positive was a sampler artefact
 
@@ -892,7 +897,7 @@ The exclusion is entirely one pathogen. Dropping hantavirus gives
 9.6% positive (38/394) in farmland and forest against 0 of 90 in urban
 housing, and the field-dwelling *Apodemus agrarius* that carries HFRS in this
 region is a known field reservoir. This is a statement about one reservoir's
-habitat, not about urbanisation across pathogens (Figure S1).
+habitat, not about urbanisation across pathogens (Figure S4).
 
 Two limits keep it out of the main analysis. The grain is a habitat stratum,
 not a library, so these rows cannot enter the likelihood of §Likelihood and
@@ -1321,7 +1326,7 @@ gates. Held-out performance per fold, which this panel replaces, is in the
 source tables: He Brier 0.0151–0.0195, mean lpd −0.0722 to −0.0920, AUC
 0.726–0.825; Xiang mean lpd −0.2655, Brier 0.0744, AUC 0.786.
 
-**Supplementary Figure 1 — Cross-host connectivity.** Generated for both
+**Figure S1 — Cross-host connectivity.** Generated for both
 library-level deposits. (a, b) The posterior matrix C(i,j) takes one deposit
 per panel: it is a deposit's species against themselves, so no single heatmap
 can hold more than one, and the colour scales are independent. (c) Observed
@@ -1335,7 +1340,34 @@ relatedness is left uncomputed: no host phylogeny was supplied. With two to
 three host species per deposit after the contrast restriction the figure is
 too thin to carry a conclusion, and is supplementary for that reason.
 
-**Figure S1 — Shandong: a non-built arm, and what carries it.**
+**Figure S2 — Viral evolutionary structure.** Not generated.
+Neither deposit provides sequence data through the current acquisition path,
+so the subworkflow's entry condition was never met. The page states what the
+figure would have answered, what is missing, and the three conditions that
+would produce it: sequences deposited alongside library-level habitat and
+host assignment, at least eight lineages clearing the eligibility gate in two
+or more resolved host species each, and the external tools available to the
+run. It is a placeholder that names its own requirements rather than an empty
+panel.
+
+**Figure S3 — What design would be needed. Synthetic data.**
+Every value on this page comes from `scripts/simulate_study.py` under the
+parameters in `config/simulation.yaml`; none of it estimates a real habitat
+effect. (a) Recovery: posterior means and 95% intervals against the habitat
+effect that generated each dataset, confirming the estimator returns what
+was put in before it is used to ask what a deposit would need. (b, c) The
+proportion of replicates excluding zero against libraries per arm, one panel
+per effect size, with one line per host-overlap band and a dotted line at
+80%; 32 replicates per point. Host overlap is the quantity gate G5 scores,
+and 29% is He's realised value against the 30% floor. (d) The same
+proportion at an effect of 0.35 on the logit, as a grid of host overlap
+against libraries per arm, each cell labelled. Stars mark where the two
+library-level deposits actually sit, placed by their own smaller arm and
+realised overlap — He at 83 libraries and 29%, Xiang at 7 and 96% — clipped
+to the grid edge where they fall outside it. Neither lands in the region
+where the design would work.
+
+**Figure S4 — Shandong: a non-built arm, and what carries it.**
 (a) Every pathogen × habitat cell with its denominator, as animals positive
 (%) with 95% Wilson intervals; the untested cell is labelled rather than
 plotted as zero. (b) The standardized settlement-minus-non-built contrast and
@@ -1345,16 +1377,6 @@ residential contributes 324 animal-screenings against rural residential's
 5,284, so "settlement" here is village housing more than city blocks.
 (d) Hantavirus alone, 38/394 in farmland and forest against 0/90 in urban
 housing.
-
-**Supplementary Figure 2 — Viral evolutionary structure.** Not generated.
-Neither deposit provides sequence data through the current acquisition path,
-so the subworkflow's entry condition was never met. The page states what the
-figure would have answered, what is missing, and the three conditions that
-would produce it: sequences deposited alongside library-level habitat and
-host assignment, at least eight lineages clearing the eligibility gate in two
-or more resolved host species each, and the external tools available to the
-run. It is a placeholder that names its own requirements rather than an empty
-panel.
 
 ---
 
@@ -1379,6 +1401,16 @@ deposit; each panel draws every deposit that has a value for it.
 Every figure is accompanied by the source tables it was drawn from,
 under `results/report/tables/`, and every reported quantity is
 checked against those tables programmatically rather than transcribed.
+
+Two supplementary figures are not drawn by that pass and have their own
+commands: Figure S3 by `python scripts/figure_simulation.py`, from the
+simulation grid, and Figure S4 by `PYTHONPATH=scripts python
+scripts/figure_shandong.py`. `python scripts/sync_manuscript_figures.py`
+then copies the whole set into `docs/figures/` under the names the text
+uses, records the source and a digest of each file, and refuses to copy a
+figure the manifest marks as not generated — which is why Figure S2 is
+absent from that folder and listed there as missing rather than present as
+a placeholder.
 
 The five analysed deposits are public. **He et al. [8]**: supplementary
 tables mmc1 and mmc2, with SRA RunInfo for PRJNA793740 and PRJNA795267

@@ -1314,7 +1314,7 @@ def figure6(store: ArtifactStore, style: dict[str, Any], out_dir: Path,
                if v is None or (hasattr(v, "__len__") and not len(v))]
     fig = _new_figure(style)
     if missing:
-        _not_generated(fig, "Figure 6: Cross-host connectivity", missing)
+        _not_generated(fig, "Figure S1: Cross-host connectivity", missing)
         return {"figure": "Figure6", "status": "not_generated", "missing": missing,
                 "files": _save(fig, out_dir, "Figure6", style), "source_tables": {}}
 
@@ -1479,7 +1479,7 @@ def figure6(store: ArtifactStore, style: dict[str, Any], out_dir: Path,
                      "than approximated by taxonomy.")
     ax.set_title("Connectivity vs host relatedness", fontsize=7)
 
-    fig.suptitle("Figure 6 · Posterior cross-host connectivity", fontsize=9, y=0.975)
+    fig.suptitle("Figure S1 · Posterior cross-host connectivity", fontsize=9, y=0.975)
     _takeaway(fig, (
         "Expected co-detection is what the fitted model implies two species would "
         "share if they were sequenced identically. It rises above its own null, "
@@ -1517,7 +1517,7 @@ def figure7(store: ArtifactStore, style: dict[str, Any], out_dir: Path,
         if status and status.get("missing_tools"):
             missing.append("external tools: " + ", ".join(status["missing_tools"]))
         _not_generated(
-            fig, "Figure 7 · Viral evolutionary structure", missing,
+            fig, "Figure S2 · Viral evolutionary structure", missing,
             would_show=(
                 "This figure would report which viral lineages show selection, and "
                 "whether lineages detected across more host species carry different "
@@ -1602,7 +1602,7 @@ def figure7(store: ArtifactStore, style: dict[str, Any], out_dir: Path,
                 va="center", fontsize=7, color="#B4503C")
     ax.set_title("Host breadth vs divergence", fontsize=7)
 
-    fig.suptitle("Figure 7 · Viral evolutionary structure across hosts", fontsize=9, y=0.98)
+    fig.suptitle("Figure S2 · Viral evolutionary structure across hosts", fontsize=9, y=0.98)
     if store.is_synthetic():
         _watermark(fig, style.get("synthetic_watermark", "SYNTHETIC DATA"))
     return {"figure": "Figure7", "status": "ok",

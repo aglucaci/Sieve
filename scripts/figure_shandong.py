@@ -1,4 +1,4 @@
-"""Figure S1 -- Shandong, a third deposit with a non-built arm.
+"""Figure S4 -- Shandong, a stratum deposit with a non-built arm.
 
 Says what the stratum-level data support and what carries it. The conclusion
 is in the title of panel (b): the one contrast in this project that excludes
@@ -52,7 +52,7 @@ def main() -> int:
     fig = plt.figure(figsize=(STYLE["width_mm"] / 25.4, STYLE["height_mm"] / 25.4))
     gs = GridSpec(2, 2, figure=fig, hspace=0.72, wspace=0.42,
                   top=0.845, bottom=0.155, left=0.11, right=0.96)
-    fig.suptitle("Figure S1 \u00b7 Shandong: a non-built arm, and what carries it",
+    fig.suptitle("Figure S4 \u00b7 Shandong: a non-built arm, and what carries it",
                  fontsize=9, fontweight="bold", y=0.955)
     fig.text(0.5, 0.905,
              "A third deposit, published as habitat strata rather than libraries, is the only one "
@@ -204,9 +204,9 @@ def main() -> int:
     figs = OUT / "report" / "figures"
     figs.mkdir(parents=True, exist_ok=True)
     for ext in ("png", "pdf", "svg"):
-        fig.savefig(figs / f"FigureS1_shandong.{ext}", dpi=STYLE["dpi"],
+        fig.savefig(figs / f"FigureS4_shandong.{ext}", dpi=STYLE["dpi"],
                     bbox_inches="tight")
-    print("wrote", figs / "FigureS1_shandong.png")
+    print("wrote", figs / "FigureS4_shandong.png")
     return 0
 
 

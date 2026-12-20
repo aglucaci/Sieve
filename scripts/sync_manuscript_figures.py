@@ -40,6 +40,26 @@ from pathlib import Path
 DEST = Path("docs/figures")
 FORMATS = ("pdf", "png")
 
+#: The report numbers its own figures in the order it draws them; the
+#: manuscript numbers the supplementary ones separately. Copying under the
+#: report's name left `Figure6.pdf` in the manuscript folder as the file the
+#: text calls Figure S1, which no reader could match up.
+MANUSCRIPT_NAME = {"Figure6": "FigureS1", "Figure7": "FigureS2"}
+
+#: Two supplementary figures are written by their own scripts rather than by
+#: `sieve report`, into two other directories. They were cited in the text
+#: and absent from this folder, which is how the manuscript came to travel
+#: without two of the figures it refers to.
+STANDALONE = (
+    {"label": "FigureS3",
+     "stem": Path("results/simulation/FigureS3_design"),
+     "build": "python scripts/figure_simulation.py"},
+    {"label": "FigureS4",
+     "stem": Path("results/shandong_vector_surveillance/report/figures"
+                  "/FigureS4_shandong"),
+     "build": "PYTHONPATH=scripts python scripts/figure_shandong.py"},
+)
+
 
 def digest(path: Path) -> str:
     h = hashlib.sha256()
@@ -67,18 +87,41 @@ def sync(report_dir: Path, dest: Path = DEST) -> dict:
     skipped: list[dict] = []
     for name, entry in sorted(manifest.items()):
         if entry.get("status") != "ok":
-            skipped.append({"figure": name,
+            # Named as the manuscript names it, so a reader checking the
+            # text against this folder is not sent looking for "Figure7".
+            skipped.append({"figure": MANUSCRIPT_NAME.get(name, name),
+                            "report_name": name,
                             "why": entry.get("missing") or entry.get("status")})
             continue
+        label = MANUSCRIPT_NAME.get(name, name)
         files = []
         for ext in FORMATS:
             src = report_dir / "figures" / f"{name}.{ext}"
             if not src.exists():
                 continue
-            shutil.copy2(src, dest / src.name)
-            files.append({"file": src.name, "sha256_16": digest(src),
+            shutil.copy2(src, dest / f"{label}.{ext}")
+            files.append({"file": f"{label}.{ext}", "sha256_16": digest(src),
                           "bytes": src.stat().st_size})
-        copied.append({"figure": name, "n": entry.get("n"), "files": files})
+        copied.append({"figure": label, "report_name": name,
+                       "n": entry.get("n"), "files": files})
+
+    # The supplementary figures that `sieve report` does not draw.
+    for extra in STANDALONE:
+        files = []
+        for ext in FORMATS:
+            src = extra["stem"].with_suffix(f".{ext}")
+            if not src.exists():
+                continue
+            shutil.copy2(src, dest / f"{extra['label']}.{ext}")
+            files.append({"file": f"{extra['label']}.{ext}",
+                          "sha256_16": digest(src),
+                          "bytes": src.stat().st_size})
+        if files:
+            copied.append({"figure": extra["label"],
+                           "source": str(extra["stem"]), "files": files})
+        else:
+            skipped.append({"figure": extra["label"],
+                            "why": f"not built; run: {extra['build']}"})
 
     # Any figure that is no longer generated must not linger here from an
     # earlier run, or the folder quietly keeps a figure the analysis has
