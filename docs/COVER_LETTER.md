@@ -92,7 +92,8 @@ is currently out.
 All code, configuration, gate thresholds and run records are public, and every
 figure ships with the source table it was drawn from.
 
-We have no competing interests to declare.
+We have no competing interests to declare, and this work received no
+external funding.
 
 Yours sincerely,
 
@@ -134,9 +135,13 @@ ORCID 0000-0002-6632-6156
    publication record (Gao et al. 2026 lists "Lucaci AG"); `CITATION.cff`
    gives the given name without it. ORCID 0000-0002-6632-6156, added
    2026-12-20 to the manuscript byline, this letter, `CITATION.cff` and
-   `pyproject.toml`. Still absent, and needed by most journals at
-   submission: a funding statement, and a department or division line if
-   the journal requires one.
+   `pyproject.toml`. The funding statement is in the manuscript under
+   its own heading and in this letter: no external funding, added
+   2026-12-20. Still absent: a department or division line, if the journal
+   requires one. The manuscript carries no competing-interests or author-
+   contributions section of its own -- both are declared in this letter
+   only -- which most journals collect on the submission form rather than
+   in the text, but some want in the manuscript.
 
 5. **Repository.** Renamed to `aglucaci/Sieve` on 2026-12-19 so the code and
    the project share a name; the old `aglucaci/EvoNexus` URL 301-redirects and

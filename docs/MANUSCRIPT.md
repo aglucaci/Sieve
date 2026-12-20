@@ -1445,6 +1445,16 @@ nineteen that did not reach a model and the recorded reason for each, is in
 
 ---
 
+## Funding
+
+This work received no external funding. No grant, contract, fellowship or
+commercial sponsorship supported the design of the study, the analysis, the
+decision to publish, or the preparation of the manuscript. The deposits
+reanalysed here are public and were obtained at no cost; the computation was
+run on the author's own institutional hardware.
+
+---
+
 ## References
 
 1. Abril-Pla O, Andreani V, Carroll C, Dong L, Fonnesbeck CJ, Kochurov M,
