@@ -1135,8 +1135,9 @@ bracketed.
 (a) Unadjusted per-library detection rates at each deposit's own poles.
 (b) The estimand itself: each deposit's posterior for its standardized
 habitat difference after g-computation to a common reference population at a
-new site and a new sequencing batch. All three deposits appear, Sun included,
-because the difference is the one posterior every deposit has; mass on both
+new site and a new sequencing batch. All four deposits appear, the two
+stratum deposits included, because the difference is the one posterior every
+deposit has; mass on both
 sides of zero is an interval that contains it. (c) The standardized contrast
 overall, in bold, then re-expressed per viral family, grouped and ruled by
 deposit. Family rows are one habitat coefficient evaluated at each family's

@@ -40,14 +40,18 @@ pre-specified gates test that and six further conditions before any model is
 fitted.
 
 Applied to every candidate deposit we could obtain, the result is a diagnosis
-with coordinates. Three deposits reached a model. None could answer the
+with coordinates. Four deposits reached a model. None could answer the
 question, and each failed at the same joint for a different mechanical reason:
 habitat was recorded for the animal while the sequencing unit was something
 else — destroyed by pooling in one case, placed at identical coordinates by
-design in another, reported as an aggregate bucket in a third. Where estimates
-were produced by overriding a gate, none is distinguishable from zero; the one
-contrast that does exclude zero rests entirely on a single pathogen with a
-well-described field reservoir.
+design in another, reported as an aggregate bucket in a third, and in the
+fourth reported at a grain where the two arms share only one of the three
+viral genera screened. Where estimates were produced by overriding a gate,
+none is distinguishable from zero. Two contrasts do exclude zero, and
+neither survives its own restriction: one rests entirely on a single
+pathogen with a well-described field reservoir, and the other on two viral
+genera detected in the urban arm and in no other — restricted to the one
+genus found at both poles it is a null.
 
 We think this fits the Topic in three ways:
 
