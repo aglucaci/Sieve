@@ -1100,3 +1100,191 @@ candidates:
       that C. Firth is an author on firth2014_nyc, whose panel was bacterial
       and protozoan; this may be the same kind of assay rather than a virome.
       Nothing here is verified. Do not cite it, and do not plan on it.
+
+  madagascar_marojejy_landuse:
+    status: reachable
+    grain: animal
+    sample_size: >-
+      1,681 terrestrial small mammals trapped and 1,663 tested, plus 350 bats of which 227
+      were tested, over five years; 794 of the tested animals were Rattus rattus. From the
+      Results section of the open-access full text.
+    assessment:
+      country: Madagascar
+      region: Africa
+      unit: animal
+      response: denominator
+      habitat_arms:
+      - settlement
+      - agricultural
+      - non_built
+      depth_source: not_applicable
+      lineages: 1
+      lineage_type: viral
+      evidence: >-
+        Full text read 2026-12-20 from Europe PMC (PMC11975053, CC BY). Supplementary tables
+        S2 and S3 not retrieved, so the per-habitat denominators are not yet confirmed.
+    title: >-
+      Effect of Land-Use on Hantavirus Infection Among Introduced and Endemic Small Mammals
+      of Madagascar
+    citation: Dubrulle J, Kauffman K, Soarimalala V, et al. (2025) Ecology and Evolution 15(4):e70914
+    doi: 10.1002/ece3.70914
+    pmcid: PMC11975053
+    preprint_doi: 10.1101/2023.12.24.573235
+    licence: CC BY
+    habitat_axis: >-
+      seven land-use types: village (including inside houses), flooded rice, agriculture,
+      agroforestry, brushy regrowth, secondary forest, semi-intact forest inside Marojejy
+      National Park
+    urban_arm: true
+    wild_arm: true
+    note: >-
+      The most interesting candidate the search has produced, and it bears directly on a
+      claim this paper makes.
+
+      It is the first candidate in this registry that holds BOTH POLES of the stated
+      estimand. Traps were set inside village houses and inside semi-intact forest in a
+      national park, with five land-use types in between. Every other deposit here holds one
+      pole and something near the other, which is the gap the paper is built on.
+
+      The response is three-state, and printed by the authors rather than inferred: 1,681
+      animals were trapped and 1,663 tested, so 18 are never-tested rather than negative;
+      350 bats were caught and 227 tested. Tested-and-absent is explicit and emphatic --
+      every endemic species and every bat tested negative, retested under three alternative
+      semi-nested PCR schemes validated against known positives, and "not a single R. rattus
+      captured in the semi-intact forest tested positive". A screened zero at the wild pole
+      is exactly the cell the three-state response exists to carry.
+
+      The grain is the individual animal, not a habitat stratum: each animal's lung tissue
+      was tested separately. That is finer than Shandong or Cambodia and, by the unit rule
+      in scripts/sieve/acquire/suitability.py, fine enough in principle.
+
+      Host overlap looks satisfied for the one infected species: R. rattus was trapped across
+      the whole gradient including both poles, so a contrast would not be perfectly confounded
+      with species the way kenya_kibera_taita is.
+
+      What stops it, on the evidence so far, is lineage breadth. One viral lineage was
+      assayed -- a hantavirus related to Anjozorobe virus -- by targeted nested PCR, not a
+      virome. One lineage supports a prevalence comparison, not a hierarchical model over
+      lineages, and this is the same ceiling Shandong (2) and Cambodia (3) hit. It could be
+      fitted at its own grain as those two were.
+
+      THE OPEN QUESTION, and it is the one that decides the case: are the per-habitat
+      denominators published? The paper reports model coefficients, odds ratios and
+      post-hoc marginal probabilities by habitat, not cells. A contrast needs animals tested
+      and animals positive per habitat. Tables S2 and S3 are deposited as .xlsx with the
+      article and may carry them; they have NOT been retrieved, and nothing here may assume
+      what they contain. The data availability statement covers sequences only: "All genomic
+      information in this manuscript is available on NCBI."
+
+      Until those tables are read, this is a lead, not a deposit. Do not cite it as either
+      a counterexample or a confirmation.
+
+  spain_rathev_national:
+    status: reachable
+    grain: animal
+    sample_size: 481 rats analysed, 125 positive (26.0%, 95% CI 22.3-30.1). From the abstract.
+    assessment:
+      country: Spain
+      region: Europe
+      unit: animal
+      response: denominator
+      habitat_arms:
+      - settlement
+      - agricultural
+      depth_source: not_applicable
+      lineages: 1
+      lineage_type: viral
+      evidence: From the abstract, read 2026-12-20. Full text and tables not retrieved.
+    title: National survey of the rat hepatitis E virus in rodents in Spain, 2022 to 2023
+    citation: Eurosurveillance 30(12):2400473 (2025)
+    doi: 10.2807/1560-7917.es.2025.30.12.2400473
+    pmcid: PMC11951417
+    habitat_axis: urban settings vs farms
+    urban_arm: true
+    wild_arm: false
+    note: >-
+      Two arms with a denominator behind each, at animal grain: ratHEV in urban settings
+      (25.6%) against farms (29.8%), over 481 rats of two Rattus species. The contrast is
+      settlement against agricultural -- He's estimand, not the settlement-against-wild one
+      the paper poses -- and there is no unbuilt arm.
+
+      One viral lineage, by targeted RT-qPCR. Both Rattus species appear to span the two
+      settings, so overlap is plausible, but the per-setting denominators and the
+      species-by-setting breakdown are not in the abstract and the tables are not retrieved.
+
+  spain_rathev_small_mammals:
+    status: reachable
+    grain: animal
+    sample_size: >-
+      514 animals of seven small mammal species, 15 positive (2.9%, 95% CI 1.8-4.8). From
+      the abstract.
+    assessment:
+      country: Spain
+      region: Europe
+      unit: animal
+      response: denominator
+      habitat_arms:
+      - settlement
+      - agricultural
+      depth_source: not_applicable
+      lineages: 1
+      lineage_type: viral
+      evidence: From the abstract, read 2026-12-20. Full text and tables not retrieved.
+    title: >-
+      Occurrence and genetic diversity of the zoonotic rat hepatitis E virus in small mammal
+      species, Spain
+    citation: Veterinary Research 56:66 (2025)
+    doi: 10.1186/s13567-025-01492-1
+    pmcid: PMC11938671
+    licence: CC BY
+    habitat_axis: urban areas, small ruminant farms and rural areas
+    urban_arm: true
+    wild_arm: false
+    note: >-
+      The abstract carries a three-state response in miniature: of seven species screened,
+      three were positive with explicit denominators (house mice 11/76, common voles 2/288,
+      garden dormice 2/8) and the remaining four were screened and negative. Absence is
+      reported, not omitted.
+
+      One viral lineage. Three habitat labels are named -- urban, small ruminant farms,
+      rural -- but "rural" in a Spanish farmland context is unlikely to be an unbuilt arm,
+      and the abstract does not give counts per habitat. The same open question as the
+      Madagascar candidate: the per-habitat cells decide it and they are not retrieved.
+
+  chile_protected_unprotected:
+    status: reachable
+    grain: animal
+    sample_size: >-
+      627 small mammals across 22 sites (11 protected, 11 unprotected) and 12,898 trap-nights.
+      From the abstract.
+    assessment:
+      country: Chile
+      region: South America
+      unit: animal
+      response: denominator
+      habitat_arms:
+      - non_built
+      depth_source: not_applicable
+      lineages: 1
+      lineage_type: viral
+      evidence: From the abstract, read 2026-12-20.
+    title: >-
+      Hantavirus infections and small mammal diversity in Chile: No differences between
+      protected and unprotected areas highlight the need for public health strategies
+    citation: PLOS Neglected Tropical Diseases (2025)
+    doi: 10.1371/journal.pntd.0013668
+    pmcid: PMC12591396
+    licence: CC BY
+    habitat_axis: protected areas vs unprotected areas, both in natural landscapes
+    urban_arm: false
+    wild_arm: true
+    note: >-
+      A well-powered null with a real denominator -- ANDV seroprevalence identical at 9.5%
+      in protected and unprotected areas -- and the wrong contrast for this project.
+
+      Both arms are natural landscapes. The axis is protection status, a conservation
+      treatment, not the built-to-unbuilt axis the estimand is defined on, so `habitat_arms`
+      records one arm rather than two: there is no settlement pole for a species to appear
+      in. That is why it is recorded here rather than pursued, and it is worth recording,
+      because a reader could easily mistake "protected vs unprotected" for an urbanisation
+      contrast. One viral lineage besides.

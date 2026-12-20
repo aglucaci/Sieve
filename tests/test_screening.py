@@ -565,3 +565,52 @@ def test_manuscript_figures_folder_matches_its_manifest():
     # The PDFs are the tracked copy, so each recorded figure must have one.
     for item in record["copied"]:
         assert (folder / f"{item['figure']}.pdf").exists(), item["figure"]
+
+
+def _candidate_scorer():
+    import importlib.util
+    from pathlib import Path
+    src = Path(__file__).resolve().parent.parent / "scripts" / "find_rodent_candidates.py"
+    spec = importlib.util.spec_from_file_location("find_rodent_candidates", src)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def test_a_missing_abstract_is_never_scored_as_a_rejection():
+    """No abstract is not a silent abstract.
+
+    Scoring a title alone and calling the result `skip` is the inference this
+    project refuses everywhere else: a conclusion drawn from our own
+    ignorance. These records get their own tier and stay in the list.
+    """
+    mod = _candidate_scorer()
+    verdict = mod.score({"title": "Rodent viruses of somewhere", "abstractText": ""})
+    assert verdict["tier"] == "unknown"
+    assert "no abstract" in verdict["reasons"][0]
+
+
+def test_a_habitat_comparison_counts_even_when_the_arms_are_not_named():
+    """Generic comparative phrasing must not read as "no contrast".
+
+    A real candidate -- rodent viromes "across four distinct ecological
+    habitats" -- was scored `skip` because it named no arm in the scorer's
+    vocabulary, which is the opposite of what the abstract says.
+    """
+    mod = _candidate_scorer()
+    generic = mod.score({
+        "title": "Virome diversity of rodents along ecological gradients",
+        "abstractText": ("A meta-transcriptomic analysis was conducted across "
+                         "four distinct ecological habitats. Prevalence was "
+                         "measured in 200 animals tested."),
+    })
+    assert generic["signals"]["compares_habitats"] is True
+    assert generic["signals"]["named_arms"] is False
+    assert generic["tier"] == "read"
+
+    named = mod.score({
+        "title": "Rodent viruses in urban and forest sites",
+        "abstractText": "We screened 100 rodents; prevalence differed between "
+                        "urban and forest habitats.",
+    })
+    assert named["signals"]["named_arms"] is True
