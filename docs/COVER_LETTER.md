@@ -99,6 +99,7 @@ Yours sincerely,
 Alexander G. Lucaci
 Weill Cornell Medicine, New York, NY, USA
 agl4001@med.cornell.edu
+ORCID 0000-0002-6632-6156
 
 ---
 
@@ -131,9 +132,11 @@ agl4001@med.cornell.edu
    Lucaci, Weill Cornell Medicine, New York, NY, USA, corresponding at
    agl4001@med.cornell.edu. The middle initial follows the author's own
    publication record (Gao et al. 2026 lists "Lucaci AG"); `CITATION.cff`
-   gives the given name without it. Still absent, and needed by most
-   journals at submission: an ORCID, a funding statement, and a
-   department or division line if the journal requires one.
+   gives the given name without it. ORCID 0000-0002-6632-6156, added
+   2026-12-20 to the manuscript byline, this letter, `CITATION.cff` and
+   `pyproject.toml`. Still absent, and needed by most journals at
+   submission: a funding statement, and a department or division line if
+   the journal requires one.
 
 5. **Repository.** Renamed to `aglucaci/Sieve` on 2026-12-19 so the code and
    the project share a name; the old `aglucaci/EvoNexus` URL 301-redirects and

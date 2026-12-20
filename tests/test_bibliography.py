@@ -278,3 +278,41 @@ def test_nested_output_directories_are_created(tmp_path, tiny_registry):
     out = tmp_path / "a" / "b" / "studies.docx"
     run_bibliography(out=out, registry=tiny_registry, offline=True)
     assert out.exists()
+
+
+def test_the_orcid_is_one_value_everywhere_and_checksums() -> None:
+    """An ORCID lives in four files and must be the same string in each.
+
+    The manuscript byline, the cover letter, CITATION.cff and
+    pyproject.toml each carry it for a different consumer, so a correction
+    made in one place and missed in another is the likely failure. The last
+    character is a MOD 11-2 check digit, which makes a transposed pair
+    detectable here rather than at submission.
+    """
+    import re
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parent.parent
+    pattern = re.compile(r"\b(\d{4}-\d{4}-\d{4}-\d{3}[\dX])\b")
+    found: dict[str, set[str]] = {}
+    for rel in ("docs/MANUSCRIPT.md", "docs/COVER_LETTER.md",
+                "CITATION.cff", "pyproject.toml"):
+        hits = set(pattern.findall((root / rel).read_text()))
+        assert hits, f"no ORCID in {rel}"
+        found[rel] = hits
+
+    every = set().union(*found.values())
+    assert len(every) == 1, found
+    orcid = every.pop()
+
+    digits = orcid.replace("-", "")
+    total = 0
+    for ch in digits[:-1]:
+        total = (total + int(ch)) * 2
+    check = (12 - total % 11) % 11
+    assert digits[-1] == ("X" if check == 10 else str(check)), orcid
+
+    # The two machine-read files must give the resolvable URI, not the bare
+    # identifier: citation tooling and PyPI both follow the link.
+    for rel in ("CITATION.cff", "pyproject.toml"):
+        assert f"https://orcid.org/{orcid}" in (root / rel).read_text(), rel

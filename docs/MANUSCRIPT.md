@@ -1,6 +1,6 @@
 # Can public viromes bridge viral ecology and human health? A pre-specified, gated reanalysis of the settlement-versus-wild contrast
 
-**Alexander G. Lucaci**
+**Alexander G. Lucaci** — ORCID [0000-0002-6632-6156](https://orcid.org/0000-0002-6632-6156)
 
 *Weill Cornell Medicine, New York, NY, USA*
 
