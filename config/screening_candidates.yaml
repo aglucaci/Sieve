@@ -525,10 +525,17 @@ candidates:
     note: >-
       Retrieved and tabulated 2026-12-17. 70 studies across Europe, Asia, the
       Americas and the Caribbean. Its six tables give, per country-study-virus,
-      BOTH the positives and the number of rats tested — 145 rows, of which 40
-      (28%) report zero positives out of a stated denominator. That is a
-      genuine tested-and-absent record, and the only source found so far whose
-      negatives are explicit by construction rather than by inference.
+      BOTH the positives and the number of rats tested. The row count was
+      corrected on 2026-12-22, when the tables were parsed rather than counted:
+      the six tables hold 145 body rows, but ten of those are the review's own
+      "In total (country)" subtotals, which are sums of the rows above them.
+      The genuine study rows are 135, of which 39 (29%) report zero positives
+      out of a stated denominator. Counting the subtotals, as the earlier note
+      did at 145 and 40, enters ten countries twice and inflates every
+      denominator. That is a genuine tested-and-absent record, and the only
+      source found so far whose negatives are explicit by construction rather
+      than by inference. scripts/analyze_urban_rat_prior.py pins all four
+      counts and fails if the source changes.
 
       It cannot serve the primary estimand: the grain is a published study,
       not a library, and every study is urban, so there is no contrast arm.
@@ -1218,9 +1225,11 @@ candidates:
       so this is visible: the only reading of this deposit that yields a signal is the one that
       denies the heterogeneity of its own wild arm.
 
-      This bears on Figure 1 panel c, which states that no deposit holds both arms. That
-      statement was written before this deposit was found and is no longer true as written.
-      The manuscript has NOT been revised for it; see the deposit-count claims throughout.
+      This bears on Figure 1 panel c, which stated that no deposit holds both arms. That
+      statement was written before this deposit was found. The manuscript was revised for it
+      on 2026-12-19: the banner and panel c now read a `reference_includes_wild` property that
+      each deposit declares, rather than inferring the arms from habitat level names, and
+      panel c's note is scoped to the deposits it plots.
 
   spain_rathev_national:
     status: reachable
