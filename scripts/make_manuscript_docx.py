@@ -28,7 +28,9 @@ from docx.shared import Inches, Pt, RGBColor
 #: Each document and the file it becomes. The supplementary one carries the
 #: figures the main text points to rather than holding them itself.
 DOCUMENTS = ((Path("docs/MANUSCRIPT.md"), Path("docs/MANUSCRIPT.docx")),
-             (Path("docs/SUPPLEMENTARY.md"), Path("docs/SUPPLEMENTARY.docx")))
+             (Path("docs/SUPPLEMENTARY.md"), Path("docs/SUPPLEMENTARY.docx")),
+             (Path("docs/FRONTIERS_MANUSCRIPT.md"),
+              Path("docs/FRONTIERS_MANUSCRIPT.docx")))
 #: Image links are written relative to the Markdown file, but pandoc
 #: resolves them against the working directory, so it is told where to look.
 RESOURCE_PATH = Path("docs")
