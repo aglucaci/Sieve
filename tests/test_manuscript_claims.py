@@ -68,6 +68,17 @@ def test_registry_counts_match_the_manuscript():
     assert vm.check_registry_counts() == []
 
 
+def test_the_prose_agrees_with_itself():
+    assert vm.check_prose_is_internally_consistent() == []
+
+
+def test_every_pinned_claim_is_still_parseable(manuscript_text):
+    """A claim that stops matching must fail, never silently skip."""
+    values, failures = vm._parse_prose_counts(manuscript_text)
+    assert failures == []
+    assert set(values) == set(vm._PROSE_CLAIMS)
+
+
 # --------------------------------------------------------------------------
 # Replay: each check still catches the defect it was written for.
 # --------------------------------------------------------------------------
@@ -124,6 +135,60 @@ def test_deleting_the_disclosure_is_caught(manuscript_text, swapped_manuscript):
     swapped_manuscript(stripped)
     failures = vm.check_unimplemented_dimensions_are_disclosed()
     assert any("lineage_resolutions" in f for f in failures), failures
+
+
+def test_the_historical_defect_is_caught_without_any_artifacts(
+    manuscript_text, swapped_manuscript
+):
+    """The defect that motivated these files, caught from the prose alone.
+
+    Before the fix, section 2.9 said twenty-nine variants while the Figure 4A
+    legend on the same page said thirty-five rows.  The two describe one set
+    of fits, so the manuscript contradicted itself with no artifacts needed —
+    which is what lets this check run in CI, where ``results/`` never exists.
+    """
+    broken = manuscript_text.replace("thirty-five were fitted", "twenty-nine were fitted")
+    assert broken != manuscript_text, "the sentence this test injects into has moved"
+    assert "35 rows over 5" in re.sub(r"\s+", " ", broken), (
+        "the Figure 4A legend must keep its own count, or this test proves nothing"
+    )
+    swapped_manuscript(broken)
+
+    failures = vm.check_prose_is_internally_consistent()
+    assert any("Figure 4A legend says 35 rows" in f for f in failures), failures
+    # It is caught twice over: the stated total no longer matches its parts.
+    assert any("attempted=37" in f and "= 31" in f for f in failures), failures
+
+
+def test_the_check_needs_no_results_tree(monkeypatch):
+    """It must not quietly depend on artifacts; CI has none."""
+    monkeypatch.setattr(vm, "_sensitivity_frames", list)
+    monkeypatch.setattr(vm, "_figure4a", lambda: None)
+    assert not vm.artifacts_available()
+    assert vm.check_prose_is_internally_consistent() == []
+
+
+def test_broken_registry_arithmetic_is_caught(manuscript_text, swapped_manuscript):
+    broken = manuscript_text.replace(
+        "Five reached a fitted model; twenty did not",
+        "Five reached a fitted model; nineteen did not",
+    )
+    assert broken != manuscript_text, "the sentence this test injects into has moved"
+    swapped_manuscript(broken)
+    failures = vm.check_prose_is_internally_consistent()
+    assert any("candidates_screened=25" in f for f in failures), failures
+
+
+def test_rewording_a_pinned_claim_is_caught(manuscript_text, swapped_manuscript):
+    """Editing the prose out of a pattern must fail loudly, not skip."""
+    reworded = manuscript_text.replace(
+        "variants were attempted across the five deposits",
+        "variants were run across the five deposits",
+    )
+    assert reworded != manuscript_text, "the sentence this test injects into has moved"
+    swapped_manuscript(reworded)
+    failures = vm.check_prose_is_internally_consistent()
+    assert any("no longer states" in f for f in failures), failures
 
 
 def test_a_wrong_registry_count_is_caught(manuscript_text, swapped_manuscript):

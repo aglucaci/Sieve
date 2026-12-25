@@ -37,6 +37,18 @@ jobs:
       - name: Lint
         run: ruff check scripts tests
 
+      # pytest already runs these same functions, so this step adds no new
+      # assertion. It is here for the failure message: a drifted count in the
+      # manuscript names itself in the log instead of surfacing as one dot
+      # among hundreds, and it exercises the standalone entry point people
+      # actually run. The artifact-backed checks print SKIP and exit 0 here:
+      # results/ is gitignored and CI only ever builds a synthetic tree, so
+      # they cannot run. The checks that need no artifacts still do.
+      - name: Manuscript claims match the code
+        env:
+          PYTHONPATH: scripts
+        run: python scripts/verify_manuscript.py
+
       - name: Run tests
         env:
           PYTHONPATH: scripts

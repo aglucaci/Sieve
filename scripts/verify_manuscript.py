@@ -16,6 +16,14 @@ than by running the pipeline, and neither visible to the existing checks:
    ``check_prose_counts_trace_to_artifacts`` pins the counts that describe
    the analysis as a whole.
 
+That second defect was also visible without any artifacts at all: section
+2.9 said twenty-nine variants while the Figure 4A legend on the same page
+said thirty-five rows, and the two describe one set of fits.
+``check_prose_is_internally_consistent`` asks only whether the manuscript
+agrees with itself, so unlike the artifact checks it runs anywhere — in CI,
+where ``results/`` is gitignored and only a synthetic tree is ever built,
+it is the one of the three that can still catch a drifted count.
+
 Run standalone::
 
     python scripts/verify_manuscript.py
@@ -176,7 +184,111 @@ def check_unimplemented_dimensions_are_disclosed() -> list[str]:
 
 
 # --------------------------------------------------------------------------
-# Check 2: counts in the prose trace to artifacts on disk.
+# Check 2: the prose agrees with itself.
+# --------------------------------------------------------------------------
+
+# What the manuscript states about its own analysis.  The first group of each
+# pattern is a count, written as a word or as digits.  Both the artifact check
+# and the internal-consistency check read §2.9 through this one table, so they
+# cannot drift apart.
+_PROSE_CLAIMS: dict[str, str] = {
+    "attempted": r"([A-Za-z\-]+|\d+) variants were attempted",
+    "fitted": (
+        r"variants were attempted across the five deposits: "
+        r"([A-Za-z\-]+|\d+) were fitted"
+    ),
+    "not_estimable": r"were fitted and ([A-Za-z\-]+|\d+)\s*[\u2014-]\s*no-pools",
+    "figure4a_rows": r"(\d+) rows over \d+\s*deposits",
+    "figure4a_deposits": r"\d+ rows over (\d+)\s*deposits",
+    "candidates_screened": r"([A-Za-z\-]+) candidates were screened",
+    "deposits_fitted": r"([A-Za-z\-]+) reached a fitted model",
+    "candidates_unfitted": r"reached a fitted model; ([a-z\-]+) did not",
+}
+
+
+def _parse_prose_counts(text: str) -> tuple[dict[str, int], list[str]]:
+    """Read the counts the manuscript states about itself.
+
+    Returns the values it could read and a failure for each it could not.
+    A claim that stops matching is a failure, not a silent skip: the prose
+    and this table are meant to be edited together.
+    """
+    flat = re.sub(r"\s+", " ", text)
+    values: dict[str, int] = {}
+    failures: list[str] = []
+    for key, pattern in _PROSE_CLAIMS.items():
+        match = re.search(pattern, flat)
+        if match is None:
+            failures.append(
+                f"the manuscript no longer states {key!r} in the form this "
+                f"check reads (pattern {pattern!r}); the prose and "
+                "_PROSE_CLAIMS are meant to be edited together"
+            )
+            continue
+        values[key] = _as_int(match.group(1))
+    return values, failures
+
+
+def check_prose_is_internally_consistent() -> list[str]:
+    """The manuscript's own numbers must add up, with no artifacts needed.
+
+    This is the check that would have caught the defect these files exist
+    for.  Before the fix, section 2.9 said twenty-nine variants while the
+    Figure 4A legend in the same file said thirty-five rows: the two describe
+    the same set, so the manuscript contradicted itself on its own page.  No
+    ``results/`` tree is required to see that, which is why this check runs
+    everywhere, CI included, where the artifact checks cannot.
+    """
+    if not MANUSCRIPT.exists():  # pragma: no cover
+        return [f"{MANUSCRIPT} is missing"]
+    values, failures = _parse_prose_counts(MANUSCRIPT.read_text(encoding="utf-8"))
+
+    def compare(left: str, right: tuple[str, ...], why: str) -> None:
+        """Fail when a stated total disagrees with the parts it is made of."""
+        if left not in values or any(k not in values for k in right):
+            return  # the parse failure above already says so
+        total, parts = values[left], [values[k] for k in right]
+        if total != sum(parts):
+            joined = " + ".join(f"{k}={v}" for k, v in zip(right, parts))
+            failures.append(
+                f"the manuscript contradicts itself: {left}={total} but "
+                f"{joined} = {sum(parts)}. {why}"
+            )
+
+    compare(
+        "attempted", ("fitted", "not_estimable"),
+        "Section 2.9 states a total and its two parts; they must agree.",
+    )
+    compare(
+        "candidates_screened", ("deposits_fitted", "candidates_unfitted"),
+        "Section 2.1 splits the registry into the deposits that reached a "
+        "model and those that did not.",
+    )
+
+    # The assertion that matters most: section 2.9's fitted count and the
+    # Figure 4A legend's row count describe the same set of fits, and these
+    # two are exactly what drifted apart before.
+    if "fitted" in values and "figure4a_rows" in values:
+        if values["fitted"] != values["figure4a_rows"]:
+            failures.append(
+                f"section 2.9 says {values['fitted']} variants were fitted but "
+                f"the Figure 4A legend says {values['figure4a_rows']} rows; the "
+                "two describe the same set of fits. This is the disagreement "
+                "that stood in the submitted draft (twenty-nine against 35)."
+            )
+
+    if "deposits_fitted" in values and "figure4a_deposits" in values:
+        if values["deposits_fitted"] != values["figure4a_deposits"]:
+            failures.append(
+                f"section 2.1 says {values['deposits_fitted']} deposits reached "
+                f"a model but the Figure 4A legend groups "
+                f"{values['figure4a_deposits']}"
+            )
+    return failures
+
+
+# --------------------------------------------------------------------------
+# Check 3: counts in the prose trace to artifacts on disk.
 # --------------------------------------------------------------------------
 
 def _sensitivity_frames() -> list[pd.DataFrame]:
@@ -221,62 +333,35 @@ def check_prose_counts_trace_to_artifacts() -> list[str]:
     ones that drift when later revisions add fits.
     """
     failures: list[str] = []
-    text = MANUSCRIPT.read_text(encoding="utf-8")
-    flat = re.sub(r"\s+", " ", text)
-
+    # Parse failures are not repeated here: check_prose_is_internally_consistent
+    # reports them, runs in every invocation, and needs no artifacts, so an
+    # unparseable manuscript already fails loudly exactly once.
+    values, _ = _parse_prose_counts(MANUSCRIPT.read_text(encoding="utf-8"))
     counts = sensitivity_counts()
 
-    # Section 2.9: "Thirty-seven variants were attempted across the five
-    # deposits: thirty-five were fitted and two ... not estimable".
-    claims = [
-        (r"([A-Za-z\-]+|\d+) variants were attempted", "attempted"),
-        (r"attempted across the five deposits: ([A-Za-z\-]+|\d+) were fitted", "fitted"),
-        (r"were fitted and ([A-Za-z\-]+|\d+)\s*[\u2014-]\s*no-pools", "not_estimable"),
-    ]
-    for pattern, key in claims:
-        match = re.search(pattern, flat)
-        if match is None:
+    for key in ("attempted", "fitted", "not_estimable"):
+        if key in values and values[key] != counts[key]:
             failures.append(
-                f"section 2.9 no longer states the {key} variant count in the "
-                f"form this check reads (pattern {pattern!r}); update both "
-                "together so the claim stays pinned"
-            )
-            continue
-        claimed = _as_int(match.group(1))
-        if claimed != counts[key]:
-            failures.append(
-                f"manuscript says {claimed} {key} sensitivity variants; the "
-                f"artifacts hold {counts[key]}"
+                f"manuscript says {values[key]} {key} sensitivity variants; "
+                f"the artifacts hold {counts[key]}"
             )
 
-    # Figure 4A's legend counts the estimable rows and the deposits.
+    # Figure 4A's legend counts the estimable rows and the deposits.  Whether
+    # that row count agrees with section 2.9 is a question about the prose
+    # alone, and is asked by check_prose_is_internally_consistent.
     frame = _figure4a()
     if frame is not None:
-        match = re.search(r"(\d+) rows over (\d+)\s*deposits", flat)
-        if match is None:
+        if "figure4a_rows" in values and values["figure4a_rows"] != len(frame):
             failures.append(
-                "the Figure 4A legend no longer states 'N rows over M deposits'"
+                f"Figure 4A legend says {values['figure4a_rows']} rows; the "
+                f"figure table holds {len(frame)}"
             )
-        else:
-            rows, deposits = int(match.group(1)), int(match.group(2))
-            if rows != len(frame):
-                failures.append(
-                    f"Figure 4A legend says {rows} rows; the figure table holds "
-                    f"{len(frame)}"
-                )
-            n_deposits = frame["dataset"].nunique()
-            if deposits != n_deposits:
-                failures.append(
-                    f"Figure 4A legend says {deposits} deposits; the figure "
-                    f"table holds {n_deposits}"
-                )
-            # The legend's row count and section 2.9's fitted count describe
-            # the same set, and drifted apart once before.
-            if rows != counts["fitted"]:
-                failures.append(
-                    f"Figure 4A shows {rows} fitted rows but section 2.9 "
-                    f"implies {counts['fitted']}; the two describe the same set"
-                )
+        n_deposits = int(frame["dataset"].nunique())
+        if "figure4a_deposits" in values and values["figure4a_deposits"] != n_deposits:
+            failures.append(
+                f"Figure 4A legend says {values['figure4a_deposits']} deposits; "
+                f"the figure table holds {n_deposits}"
+            )
     return failures
 
 
@@ -324,6 +409,7 @@ def check_registry_counts() -> list[str]:
 STATIC_CHECKS = (
     ("declared dimensions are delivered", check_declared_dimensions_are_delivered),
     ("unimplemented dimensions are disclosed", check_unimplemented_dimensions_are_disclosed),
+    ("the prose agrees with itself", check_prose_is_internally_consistent),
 )
 
 ARTIFACT_CHECKS = (
