@@ -20,6 +20,25 @@ Run::
 
 Writes ``results/<deposit>/bayesian/grouped_loo.json`` per deposit and
 prints the ladder under both groupings.
+
+Dependencies, and why this file is a special case
+-------------------------------------------------
+This script needs ``requirements.txt``, not ``requirements-ci.txt``.  It is
+the only script under ``scripts/`` that imports ArviZ, which the CI
+dependency set deliberately excludes along with PyMC; every other analysis
+script here needs nothing beyond numpy and pandas.  It also needs a built
+``results/`` tree, which is gitignored.  So it neither runs nor is imported
+in CI, and CI stays green because nothing reaches it.
+
+That is a standing trap rather than a current defect.  ``tests/
+test_screening.py`` loads ``analyze_shandong.py`` by file path with
+``importlib`` to guard against drift between a script and the manuscript,
+and that is the natural pattern to copy for this script.  Copying it here
+imports this module, which imports ArviZ, which CI does not install — so the
+test would pass locally and fail in CI with an ImportError that looks
+unrelated to whatever change triggered it.  Before writing such a test,
+either add ``arviz`` to ``requirements-ci.txt`` or move the ArviZ import
+inside the functions that use it.
 """
 
 from __future__ import annotations
