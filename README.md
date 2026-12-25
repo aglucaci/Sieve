@@ -50,6 +50,41 @@ report, in every figure legend, and in the model metadata.
 - **Synthetic results are never presented as empirical ones.** They are
   watermarked across every panel and labelled in every table and legend.
 
+## Related tools, and why this is separate
+
+Before writing anything, the question was whether an existing tool already
+answered it. Four cover neighbouring ground, and none covers this one:
+
+- **[VIRION](https://doi.org/10.1128/mbio.02985-21)** (Carlson et al., *mBio*
+  2022) is the reference atlas of vertebrate–virus associations. It records
+  which host–virus pairs have been *observed*. It does not record which pairs
+  were *looked for and not found*, nor at what sequencing effort, which is
+  precisely the distinction this analysis turns on.
+- **[unmarked](https://doi.org/10.18637/jss.v043.i10)** (Fiske & Chandler,
+  *J Stat Softw* 2011) and
+  **[spOccupancy](https://doi.org/10.1111/2041-210x.13897)** (Doser et al.,
+  *Methods Ecol Evol* 2022) fit exactly the right class of model —
+  detection-conditional occupancy with imperfect detection. They expect
+  repeat-visit survey designs with a defined sampling frame. Public virome
+  deposits are not surveys: effort is a sequencing depth, not a visit count,
+  and the frame is whatever the depositors happened to collect.
+- **[geNomad](https://doi.org/10.1038/s41587-023-01953-y)** (Camargo et al.,
+  *Nat Biotechnol* 2023) and platforms such as CZ ID identify viral sequence
+  in reads. They produce the detections this pipeline consumes. They are
+  upstream of the question here, not an answer to it.
+
+The gap is the join between them: a three-state detection matrix — detected,
+screened-and-absent, never-assessed — carried through an effort-standardized
+hierarchical model without ever imputing an unscreened cell as a zero. No tool
+found does that, and bolting it onto any of the four would mean changing the
+assumption each of them is built on. That is the test from
+[Tip 2 of the PLOS trustworthy-tools guidance](https://doi.org/10.1371/journal.pcbi.1015015):
+contribute before you create, unless the capability needs different
+scientific assumptions. It does.
+
+This search was run again before release. Repeat it before relying on the
+answer; the landscape moves.
+
 ## Design principle
 
 Data sources and sample harmonization are validated *before* any Bayesian
@@ -330,6 +365,36 @@ nextflow run . -profile test
 
 CI runs the unit tests, the metadata-schema tests and the small deterministic
 integration test. Full-data analyses and long MCMC runs are not CI jobs.
+
+## Project status and support
+
+**Status: experimental.** Sieve is research code supporting one manuscript. It
+is not a maintained general-purpose package, and no API stability is promised
+between commits.
+
+- **Maintainer:** Alexander G. Lucaci (sole author and sole maintainer).
+- **Bug reports and questions:** open a GitHub issue. Response is best-effort;
+  there is no service commitment.
+- **Security:** report privately through GitHub's security advisory form
+  rather than in a public issue.
+- **Scope of validation.** The pipeline has been exercised on the five deposits
+  analysed in the manuscript, on synthetic data, and in CI on Python 3.11 and
+  3.12 across two Nextflow versions. It has not been validated on deposits
+  outside that set, on other host taxa, or on assay types other than
+  metatranscriptomic sequencing. Treat it as a reproduction pipeline for this
+  analysis first and a reusable tool second.
+- **Reproducing the published numbers:** install from `requirements-lock.txt`,
+  not `requirements.txt`. See [docs/REPRODUCIBILITY.md](docs/REPRODUCIBILITY.md).
+
+### Generative AI
+
+Parts of this repository were written with AI assistance (Anthropic's Claude,
+through Claude Code); commits that it contributed to carry a `Co-Authored-By`
+trailer naming it. Every scientific choice — model specification, gate
+thresholds, contrast declarations, and the claims in the manuscript — was set
+and verified by the author, who is responsible for all of it. Contributors
+should disclose AI assistance the same way; see
+[CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Citation
 

@@ -1,0 +1,36 @@
+# The environment that produced the published analysis artifacts.
+#
+# requirements.txt carries lower bounds: the oldest version each dependency is
+# known to work with. That is the right contract for someone installing Sieve
+# to run it on new data, but it is the wrong one for reproducing the numbers in
+# the manuscript, because a later NumPy or PyMC can move a posterior without
+# any change to this repository.
+#
+# This file is the reproduction contract. Every version below is the version
+# recorded by the run records under results/, written at the time each artifact
+# was produced, not resolved afterwards from a live environment. Install with
+#
+#     pip install -r requirements-lock.txt
+#
+# Python 3.11.18 produced the published artifacts. environment.yml pins the
+# minor version (python=3.11); the patch version is recorded here because the
+# run records carry it.
+#
+# netCDF4 and biopython are absent deliberately: the run records show both were
+# "not installed" when every published artifact was written, so no result here
+# depends on them. They stay in requirements.txt with floors, for the
+# acquisition and evolution paths that do use them.
+
+numpy==2.4.6
+pandas==3.1.2
+scipy==1.17.1
+pyarrow==24.0.0
+pyyaml==6.0.5
+matplotlib==3.11.2
+networkx==3.6.1
+pymc==5.28.5
+pytensor==2.38.3
+arviz==0.23.4
+xarray==2026.9.0
+openpyxl==3.1.5
+python-docx==1.2.0

@@ -29,8 +29,22 @@ with the same seed produce identical draws.
 
 ## Software versions
 
-Pin with `environment.yml`. The exact versions used by a run are in every run
-record and in the report:
+Two files, two purposes. `requirements.txt` and `environment.yml` carry lower
+bounds — the oldest version each dependency is known to work with — which is
+what you want when installing Sieve to run it on new data.
+`requirements-lock.txt` carries exact pins, and is what you want to reproduce
+the published numbers:
+
+```bash
+pip install -r requirements-lock.txt
+```
+
+Every pin in it was read from the run records of the published artifacts, not
+resolved afterwards from a live environment. A later NumPy or PyMC can move a
+posterior without any change to this repository, so a floor is not a
+reproduction contract.
+
+The exact versions used by a run are in every run record and in the report:
 
 ```bash
 sieve engines
@@ -46,6 +60,27 @@ Gibbs sampler. **The two engines do not produce bit-identical draws**, and the
 engine is recorded in `bayesian_status.json`, in every posterior sidecar and
 in every figure legend. For a release, pin `engine: pymc_nuts` so a rerun
 cannot silently change engines.
+
+## Provenance of the artifacts in this repository
+
+The run records are honest about their own provenance, and it is worth stating
+plainly rather than leaving to be discovered:
+
+- All fifteen published analysis artifacts came from **one environment**:
+  Python 3.11.18, NumPy 2.4.6, pandas 3.1.2, SciPy 1.17.1, PyMC 5.28.5,
+  PyTensor 2.38.3, ArviZ 0.23.4 — the pins in `requirements-lock.txt`.
+- **Thirteen of the fifteen were written from a working tree holding
+  uncommitted changes** (`git_dirty: true` in the run record), at six commits
+  between 18 and 24 December 2026. The remaining two were written from a clean
+  tree.
+- The nine artifacts under `results/test/` are synthetic smoke-test output from
+  a different environment (Python 3.13.5, no PyMC). They are not science and
+  nothing in the manuscript draws on them.
+
+So each artifact is traceable to a recorded environment and a named commit,
+but the set as a whole does not correspond to a single clean commit. The
+remedy is a one-pass regeneration from a tagged release; it is tracked as an
+open item in `REVIEW_RESPONSE.md` and has not been done.
 
 ## Reproducing a release
 

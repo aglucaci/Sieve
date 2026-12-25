@@ -441,3 +441,15 @@ We would rather name these than imply the revision is complete.
 8. **Figure redesign** — removing the explanatory callout boxes so the
    figures read as publication figures rather than slides. Not done; this is
    a substantial reworking of the figure module.
+9. **One-pass regeneration of the artifacts from a tagged release.** Not
+   done, and not raised by the review — found while auditing the repository
+   against the PLOS Computational Biology guidance on trustworthy
+   AI-assisted tools (Avila et al. 2026, doi:10.1371/journal.pcbi.1015015).
+   The run records show that thirteen of the fifteen published analysis
+   artifacts were written from a working tree holding uncommitted changes,
+   at six commits between 18 and 24 December 2026. All fifteen came from one
+   environment, now pinned in `requirements-lock.txt`, so the numbers are
+   reproducible; what is missing is that no single clean commit produces the
+   whole set. Tagging a release and regenerating in one pass would close it.
+   See `docs/REPRODUCIBILITY.md`, "Provenance of the artifacts in this
+   repository".

@@ -1443,6 +1443,17 @@ leave-one-out contrasts of section 3.10, the virus-only contrast of section
 entry in `config/model_comparisons.yaml` respectively. A point-by-point
 response to peer review is in `docs/REVIEW_RESPONSE.md`.
 
+Each stored artifact carries a run record naming the commit, the platform and
+the exact version of every package that produced it. Those records state that
+thirteen of the fifteen analysis artifacts were written from a working tree
+holding uncommitted changes, at six commits between 18 and 24 December 2026,
+and that all fifteen came from one environment: Python 3.11.18 with NumPy
+2.4.6, pandas 3.1.2, SciPy 1.17.1, PyMC 5.28.5, PyTensor 2.38.3 and ArviZ
+0.23.4, pinned in `requirements-lock.txt`. The artifact set is therefore
+traceable to a recorded environment, but not to a single clean commit, and
+regenerating it in one pass from a tagged release is recorded as an open item
+in `docs/REVIEW_RESPONSE.md`.
+
 ## 6 Ethics statement
 
 Ethical review and approval were not required for this study. It is a
@@ -1472,7 +1483,21 @@ The author declares that the research was conducted in the absence of any
 commercial or financial relationships that could be construed as a potential
 conflict of interest.
 
-## 10 Publisher's note
+## 10 Generative AI statement
+
+The author declares that generative AI was used in the preparation of this
+work. Anthropic's Claude, through Claude Code, was used to write and revise
+software across the analysis pipeline, to draft and revise manuscript prose,
+and to check the manuscript's claims against the analysis artifacts; its
+contributions are recorded commit by commit in the public repository's
+history, which carries ninety-one commits crediting it. The scientific
+questions, the model specification, the gate thresholds, the contrast
+declarations and every claim made here were set, reviewed and verified by the
+author, who takes full responsibility for the content of this article and for
+the correctness of the code and the results it reports. Every reference was
+checked against its original source record rather than accepted as generated.
+
+## 11 Publisher's note
 
 All claims expressed in this article are solely those of the author and do
 not necessarily represent those of their affiliated organizations, or those
@@ -1480,7 +1505,7 @@ of the publisher, the editors and the reviewers. Any product that may be
 evaluated in this article, or claim that may be made by its manufacturer, is
 not guaranteed or endorsed by the publisher.
 
-## 11 Supplementary material
+## 12 Supplementary material
 
 The supplementary material comprises one table and four figures.
 **Table S1** is the screening registry: all twenty-five candidate datasets

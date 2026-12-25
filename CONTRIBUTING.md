@@ -59,6 +59,26 @@ wrong — a recovery check or an invariant, not only a smoke test.
 - When adding a data source, declare it in `config/datasets.yaml` with its
   identifier, license and tier. Do not fetch anything not declared there.
 
+## Generative AI
+
+AI assistance is allowed here, and parts of this repository were written with
+it. Two conditions apply.
+
+**Disclose it.** If an AI assistant wrote or materially changed code you are
+submitting, say so in the pull request, and add a `Co-Authored-By` trailer
+naming the tool to the commits it contributed to. Do not present AI-generated
+or AI-modified work as entirely your own.
+
+**Own it.** Disclosure is not a transfer of responsibility. Read every line
+you submit, understand why it is correct, and be able to defend the scientific
+choices in review. Generated tests that only prove the code runs are not
+tests; generated citations are claims until checked against the original
+source. A plausible statistical method suggested with confidence is still a
+method that has to match the data-generating process.
+
+The standard is the same one applied to the rest of this repository: the
+person submitting the change is accountable for it.
+
 ## Review
 
 Pull requests need: passing CI, a CHANGELOG entry, and — for anything that
