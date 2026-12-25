@@ -58,7 +58,7 @@ faster than they have accumulated the means to combine them. The consequence
 is familiar in the One Health literature: viral diversity is catalogued in
 one place, exposure and habitat in another, and the eco-epidemiological
 questions that motivate both — where spillover pressure concentrates, which
-interfaces deserve surveillance — are answered by argument across the gap
+interfaces deserve surveillance (1, 2) — are answered by argument across the gap
 rather than by estimation within a single model. Systems virology has the
 molecular resolution to trace lineages across species boundaries, but a
 lineage trajectory becomes an ecological statement only when the libraries
@@ -71,17 +71,22 @@ metatranscriptomic samples across 102 cities in 31 countries, spanning
 human-dense settings and their peri-urban surroundings, and recovered 54,945
 RNA viruses of which 77% were previously unobserved, together with
 host-association analyses identifying vertebrate- and pathogen-related viral
-diversity (1). The reason that atlas can speak to an urban gradient at all is
+diversity (3). The reason that atlas can speak to an urban gradient at all is
 a property of its design rather than of its scale: the exposure contrast was
 a sampling variable from the outset, so every sequenced unit carries the
 setting it came from.
 
-Animal-host surveys are where the same gradient matters most for spillover,
-and it is there that the joint is usually broken. Metatranscriptomic surveys
-of wild and synanthropic mammals now routinely report hundreds of viral
-lineages across hundreds of hosts, and routinely frame their findings in
-terms of human proximity. The inferential step from such a survey to a
-statement about habitat is rarely made explicit. It requires, at minimum,
+Animal-host surveys are where the same gradient matters most for spillover
+(4), and it is there that the joint is usually broken. Unbiased
+metagenomic sequencing has made such surveys routine (5), and they
+now report hundreds of viral lineages across hundreds of hosts
+(6, 7), framing their findings in terms of human proximity. The
+expectation they are read against is explicit in the land-use literature:
+zoonotic host diversity is higher in human-dominated ecosystems
+(8), and the mammalian traits that predict spillover are themselves
+associated with synanthropy (9). The inferential step from a
+virome survey to a statement about habitat is nonetheless rarely made
+explicit. It requires, at minimum,
 that the deposit distinguish a virus that was looked for and not found from a
 virus that was never looked for, that habitat be recorded at the unit the
 sequencing was done on, and that the same host species be sampled on both
@@ -238,7 +243,7 @@ takes $\mathcal{N}(-3, 1.5)$, placing most prior mass on marginal detection
 rates between roughly 0.1% and 30%, the range published viromes occupy;
 $\beta_U$, $\gamma_D$ and $\gamma_N$ take $\mathcal{N}(0, 1)$; $\gamma_T$
 and $\boldsymbol{\theta}$ take $\mathcal{N}(0, 0.5)$; varying-effect scales
-take HalfNormal(1), with HalfNormal(0.75) for batch and HalfNormal(0.5) for
+take HalfNormal(3), with HalfNormal(0.75) for batch and HalfNormal(0.5) for
 the host × family interaction. Detections are simulated under the priors
 alone before any data are seen; a run warns if the implied marginal detection
 rate falls outside 0.05%–35%, on the ground that priors implying implausible
@@ -273,12 +278,22 @@ further
 rungs are fitted only when their requirements are met — M4 when ecological
 covariates cover enough modelled cells, M5 when a host phylogeny is supplied
 — and an unmet requirement is recorded as a skipped model rather than
-silently dropped. Models are compared by PSIS-LOO (2, 3).
+silently dropped. Models are compared by PSIS-LOO (10, 11).
 
-Inference used PyMC with NUTS (4): four chains, 1,000 warmup and 1,000
+Cells from one library are not independent (section 2.8), so a comparison
+that holds out one cell at a time scores a term on an easier task than the
+claim it supports: the held-out cell's own library stays in the training set,
+represented by its other 48 cells. Every ladder is therefore scored a second
+way, holding out a whole library at a time, by running PSIS over the
+within-library sum of the pointwise log-likelihood. This needs no refitting —
+it reuses the draws of the reported fits — and its diagnostic is the same
+Pareto $\hat{k}$, which degrades when a cluster carries more weight than a
+cell, so it is reported rather than assumed (section 3.8).
+
+Inference used PyMC with NUTS (12): four chains, 1,000 warmup and 1,000
 post-warmup draws, target_accept 0.9, seed 20250101, with varying effects in
 a non-centred parameterization. Convergence gates require $\hat{R} \le 1.01$
-(5), bulk and tail ESS $\ge 400$, divergences below 0.5% of draws and
+(13), bulk and tail ESS $\ge 400$, divergences below 0.5% of draws and
 max-treedepth hits below 5%.
 
 ### 2.6 The estimand and its computation
@@ -291,7 +306,7 @@ and collection time, and $V$ for the viral lineage, the target is
 $$\Delta \;=\; E_{(X,V)\sim Q}\Big[\,p\big(Y=1 \mid U=1, X, V\big)
    \;-\; p\big(Y=1 \mid U=0, X, V\big)\,\Big]$$
 
-standardized by g-computation (6, 7), with site and batch effects integrated
+standardized by g-computation (14, 15), with site and batch effects integrated
 over their fitted population distributions rather than held at an observed
 level, so that $\Delta$ refers to a new site and a new sequencing batch and
 not to the particular places each arm happened to occupy.
@@ -328,7 +343,7 @@ is not spillover risk, which additionally requires human contact and
 susceptibility that none of these deposits measures.
 
 Posterior summaries are reported as the mean with the 95% highest-density
-interval, together with the probability of direction (8). We report whether
+interval, together with the probability of direction (16). We report whether
 an interval contains zero because that is the field's convention and makes
 these results comparable with the literature, but we read it as a
 convenience, not as a decision rule: a Bayesian posterior supports statements
@@ -488,9 +503,9 @@ posterior.
 ### 3.1 Neither library-level deposit holds the target contrast
 
 Two deposits reached the modelling stage at library resolution (Table 2). He
-et al. (9) sampled game animals across China; its habitat axis, read from the
+et al. (6) sampled game animals across China; its habitat axis, read from the
 `Living condition` column, is captivity — breeding farms against wild-caught
-animals — and it contains no settlement arm. Xiang et al. (10) sampled
+animals — and it contains no settlement arm. Xiang et al. (7) sampled
 rodents in Wuhan and Shenzhen; its axis is urbanization, and it contains no
 wild arm. The nearest estimable contrast was therefore declared per deposit:
 agricultural versus wild for He, settlement versus greenspace for Xiang.
@@ -502,7 +517,7 @@ the feasibility comparison this is.
 
 **TABLE 2 |** The two modelled library-level deposits, as harmonized.
 
-| | He et al. (9) | Xiang et al. (10) |
+| | He et al. (6) | Xiang et al. (7) |
 |---|---|---|
 | Declared contrast | agricultural vs wild | settlement vs greenspace |
 | What it compares | captivity | urbanization |
@@ -578,8 +593,8 @@ recorded, the standardized differences are:
 
 | Deposit | Exposed | Reference | Difference (95% HDI) | p<sub>dir</sub> | Odds ratio (95% HDI) |
 |---|---|---|---|---|---|
-| He (9) | 0.0222 (0.0177–0.0270) | 0.0177 (0.0074–0.0294) | **0.0045 (−0.0082, 0.0157)** | 0.782 | 1.45 (0.55, 2.59) |
-| Xiang (10) | 0.1236 (0.0716–0.1889) | 0.0646 (0.0192–0.1186) | **0.0590 (−0.0120, 0.1268)** | 0.954 | 3.38 (0.50, 7.60) |
+| He (6) | 0.0222 (0.0177–0.0270) | 0.0177 (0.0074–0.0294) | **0.0045 (−0.0082, 0.0157)** | 0.782 | 1.45 (0.55, 2.59) |
+| Xiang (7) | 0.1236 (0.0716–0.1889) | 0.0646 (0.0192–0.1186) | **0.0590 (−0.0120, 0.1268)** | 0.954 | 3.38 (0.50, 7.60) |
 
 Both intervals contain zero. The Xiang point estimate is roughly thirteen
 times He's and its interval roughly ten times wider; with 37 libraries and
@@ -766,7 +781,7 @@ We therefore fitted an intermediate rung, **M2H**, which is M2 plus habitat
 and nothing else, for the sole purpose of separating them. The separation is
 unambiguous:
 
-**TABLE 6 |** What each term buys, He, PSIS-LOO.
+**TABLE 5 |** What each term buys, He, PSIS-LOO over cells.
 
 | Step | Term added | $\Delta$ ELPD |
 |---|---|---|
@@ -786,6 +801,41 @@ What these data contain is host-virus association, not habitat.
 One M3 observation has Pareto $\hat{k} > 0.7$ and the comparison should be
 read with that caveat. He's M2 also fails convergence ($\hat{R}$ 1.0122) and
 is not interpreted; M2H converged.
+
+**The conclusion survives holding out whole libraries.** Scored over cells,
+the ladder credits a term that captures within-library structure while that
+library's other 48 cells remain in training, so the comparison above is run
+again leaving out one of the 206 libraries at a time (section 2.5).
+
+**TABLE 6 |** What each term buys, He, PSIS-LOO over libraries.
+
+| Step | Term added | $\Delta$ ELPD |
+|---|---|---|
+| M0 → M1 | host, tissue | +34.85 |
+| M1 → M2 | site | −0.25 |
+| M2 → M2H | **habitat** | **−0.54** |
+| M2H → M3 | **host × viral family** | **+93.47** |
+
+Two of the four steps are unchanged in substance and one is sharpened.
+Host and tissue still buy about 35, the host-by-family interaction still buys
+over 90, and habitat still buys nothing — slightly less than nothing, and
+slightly more so than before. The step that moves is site, from +0.36 to
+−0.25, and the direction is the one section 2.8 predicts: site and library
+are the same partition here, so holding out a library removes every
+observation informing its site intercept, and a term that looked marginally
+useful under cell-level scoring is correctly scored as useless. That is a
+confirmation of the identity, not a contradiction of it.
+
+The diagnostic degrades as expected and is reported rather than smoothed
+over. No cell exceeds Pareto $\hat{k} = 0.7$ under cell-level scoring; under
+library-level scoring 6 of 206 libraries do, at a maximum of 0.99, because a
+library carries 49 cells of weight. The He comparison should be read as
+robust to the grouping with that caveat attached. **Xiang's should not**: 7
+of its 37 libraries exceed 0.7 with a maximum $\hat{k}$ of 1.11, so its
+grouped figure (M0 −186.30, M3 −183.55, a difference of +2.75 against a
+cell-level +2.35) is reported for completeness and carries little weight. It
+does not change that deposit's reading, which was already that M0 and M3 are
+not distinguishable.
 
 For Xiang, M3 (−182.10) and M0 (−184.45) differ by 2.35 against a dse of
 2.20 — barely one standard error, not distinguishable. With 703 cells, the
@@ -821,7 +871,7 @@ covering it.
 
 ### 3.9 A third deposit has the missing arm, and one virus carries it
 
-Sun et al. (11) report rodent pathogen screening across four habitat strata
+Sun et al. (17) report rodent pathogen screening across four habitat strata
 in Shandong, and theirs is the only source located that publishes a non-built
 arm with denominators. It is also one of only two in which the third state is
 printed by the authors: the *Francisella tularensis* cell in "other habitats"
@@ -887,7 +937,7 @@ denominator we cannot reconcile with the paper's own capture table.
 
 ### 3.10 A fourth deposit excludes zero, and two of its three viruses carry it
 
-Guillebaud et al. (12) screened 750 rodents for three virus genera across
+Guillebaud et al. (18) screened 750 rodents for three virus genera across
 urban, semi-urban and rural trapping interfaces in Cambodia, over a rainy and
 a dry season. Table 1 of that study gives positives against a stated
 animal denominator in every cell, and nine of its eighteen cells are a
@@ -911,14 +961,14 @@ genera detected at both poles would condition on the response, dropping
 exactly those genera whose habitat association is strongest, and we do not
 treat such a restriction as the valid contrast.
 
-The per-genus and leave-one-out fits (Table 5) show what the pooled estimate
+The per-genus and leave-one-out fits (Table 7) show what the pooled estimate
 rests on. Hantavirus and HEV-C each carry a positive association on their
 own, and dropping either one leaves the pooled contrast excluding zero;
 dropping hantavirus, the largest single contributor, still gives **+0.0217
 (+0.0029, +0.0404)**. Both seasons are positive separately. The association
 is therefore not an artifact of one genus.
 
-**TABLE 5 |** Guillebaud per-genus and leave-one-out contrasts (settlement
+**TABLE 7 |** Guillebaud per-genus and leave-one-out contrasts (settlement
 minus non-built).
 
 | Fit | Difference (95% HDI) | p<sub>dir</sub> | Excludes zero |
@@ -954,7 +1004,7 @@ settlement-versus-wild contrast the estimand names.
 
 Every deposit above answers a question near the one posed, because each holds
 one pole of settlement against wild and something adjacent to the other. One
-deposit does not have that defect. Dubrulle et al. (13) trapped small mammals
+deposit does not have that defect. Dubrulle et al. (19) trapped small mammals
 across seven land-use types in northeastern Madagascar, from inside village
 houses to semi-intact forest inside Marojejy National Park, and screened them
 for an Anjozorobe-like hantavirus. The settlement arm is houses and the wild
@@ -1081,7 +1131,7 @@ the pattern is consistent and specific. In every case the molecular layer is
 adequate and the ecological layer is lost at the same joint: habitat is
 recorded for the animal, and the sequencing unit is something else. Xiang's
 libraries were pooled by species × origin × year, so the field-caught animals
-survive in the pool composition but not as an arm. Xin et al. (14) placed its
+survive in the pool composition but not as an arm. Xin et al. (20) placed its
 two habitats at identical coordinates, so no spatial join can separate them
 and the per-animal label was never published. Sun's farmland and forestland
 are reported in one bucket. These are three different mechanisms producing
@@ -1090,7 +1140,7 @@ different levels of aggregation, and nothing downstream can put them back
 together.
 
 The contrast with environmental sampling is instructive precisely because the
-molecular methods are the same. In the urban and peri-urban atlas (1) the
+molecular methods are the same. In the urban and peri-urban atlas (3) the
 setting is attached to the sample because the sampling design made it so, and
 the urban gradient therefore survives into every downstream analysis. Nothing
 about metatranscriptomics forces the loss we document; what differs is
@@ -1121,7 +1171,7 @@ could be reprocessed against a standardized viral reference panel, which
 would reconstruct screened non-detections independently of what the authors
 chose to tabulate. And no original investigator was contacted; several
 exclusions turn on a label the authors are likely to hold, the clearest being
-(14), where one table would make the deposit usable. A defensible summary is
+(20), where one table would make the deposit usable. A defensible summary is
 therefore narrower than the one we first wrote: *within the datasets and
 acquisition methods evaluated here, missing or incompatible ecological
 metadata, incomplete screening information and limited sampling overlap
@@ -1133,7 +1183,7 @@ First, **publish habitat at the sequencing unit**. Xiang's 66.2% habitat
 coverage is not a sampling limitation; the labels exist per animal and are
 lost in pooling, because libraries were pooled by species × origin × year and
 habitat was never a pooling key. The most informative deposit we examined
-(14) fails this completely: its design placed cages in two habitats at the
+(20) fails this completely: its design placed cages in two habitats at the
 same coordinates, so no spatial join can recover the label, and the
 per-animal label is simply not published. One table from those authors would
 make that dataset usable for the target estimand.
@@ -1197,8 +1247,8 @@ generator can read those numbers and know what to change.
 
 Both asks of section 4.2 are cheap at deposition and impossible afterwards,
 and to the first we would add a rider: where pooling is unavoidable, make
-habitat a pooling key, so the arms survive it. Sun et al. (11) and
-Dubrulle et al. (13) show the second is already achievable without a change
+habitat a pooling key, so the arms survive it. Sun et al. (17) and
+Dubrulle et al. (19) show the second is already achievable without a change
 of assay or budget: Sun's single dash meaning "no testing was conducted", and
 Dubrulle's column of animals tested printed beside animals captured, with a
 dash for the one bat captured and never screened. In our registry of
@@ -1352,21 +1402,24 @@ every deposit, and every figure is accompanied by the source table it was
 drawn from, so each reported quantity can be traced to the artifact it came
 from rather than to the prose.
 
-The five analysed deposits are public. He et al. (9): supplementary tables
+The five analysed deposits are public. He et al. (6): supplementary tables
 mmc1 and mmc2, with SRA RunInfo for PRJNA793740 and PRJNA795267 supplying the
-per-library depth. Xiang et al. (10): supplementary tables, with the
+per-library depth. Xiang et al. (7): supplementary tables, with the
 documented and justified repair of 12 all-zero libraries recorded in the
-repository. Sun et al. (11): Table 1 of the published article, transcribed by
+repository. Sun et al. (17): Table 1 of the published article, transcribed by
 a script in the repository that reproduces every printed total. Guillebaud et
-al. (12): Table 1, transcribed likewise; the preprint full text was used
+al. (18): Table 1, transcribed likewise; the preprint full text was used
 because Europe PMC returns HTTP 500 for the published record and the two
-carry the same table. Dubrulle et al. (13): supplementary Tables S2 and S9,
+carry the same table. Dubrulle et al. (19): supplementary Tables S2 and S9,
 transcribed by a script that also writes this deposit's sensitivity variants. The registry of
 all twenty-five candidate datasets screened, including the twenty that did
 not reach a model and the recorded reason for each, is in the repository and
 is reproduced as Supplementary Table S1.
 
-Three analyses added during revision have their own scripts:
+Four analyses added during revision have their own scripts:
+`scripts/grouped_cv.py` recomputes every ladder leaving out one library at a
+time, from the stored posterior draws rather than by refitting, and writes
+`results/<deposit>/bayesian/grouped_loo.json`;
 `scripts/calibrate_gates.py` tests the gate thresholds against the design
 sweep and writes `results/simulation/gate_calibration.json`;
 `scripts/make_screening_table.py` generates Supplementary Table S1 and
@@ -1437,30 +1490,42 @@ strata.
 
 ## References
 
-1. Gao Z, Wu J, Lucaci AG, Ouyang J, Wang L, Ryon KA, et al. Diversity and distinctive characteristics of the global RNA virome in urban and peri-urban environments. *Nat Commun* (2026) 17(1):6397. doi: 10.1038/s41467-026-73605-z
+1. Jones KE, Patel NG, Levy MA, Storeygard A, Balk D, Gittleman JL, et al. Global trends in emerging infectious diseases. *Nature* (2008) 451(7181):990–3. doi: 10.1038/nature06536
 
-2. Vehtari A, Gelman A, Gabry J. Practical Bayesian model evaluation using leave-one-out cross-validation and WAIC. *Stat Comput* (2017) 27:1413–32. doi: 10.1007/s11222-016-9696-4
+2. Allen T, Murray KA, Zambrana-Torrelio C, Morse SS, Rondinini C, Di Marco M, et al. Global hotspots and correlates of emerging zoonotic diseases. *Nat Commun* (2017) 8:1124. doi: 10.1038/s41467-017-00923-8
 
-3. Kumar R, Carroll C, Hartikainen A, Martin OA. ArviZ: a unified library for exploratory analysis of Bayesian models in Python. *J Open Source Softw* (2019) 4(33):1143. doi: 10.21105/joss.01143
+3. Gao Z, Wu J, Lucaci AG, Ouyang J, Wang L, Ryon KA, et al. Diversity and distinctive characteristics of the global RNA virome in urban and peri-urban environments. *Nat Commun* (2026) 17(1):6397. doi: 10.1038/s41467-026-73605-z
 
-4. Abril-Pla O, Andreani V, Carroll C, Dong L, Fonnesbeck CJ, Kochurov M, et al. PyMC: a modern, and comprehensive probabilistic programming framework in Python. *PeerJ Comput Sci* (2023) 9:e1516. doi: 10.7717/peerj-cs.1516
+4. Plowright RK, Parrish CR, McCallum H, Hudson PJ, Ko AI, Graham AL, et al. Pathways to zoonotic spillover. *Nat Rev Microbiol* (2017) 15(8):502–10. doi: 10.1038/nrmicro.2017.45
 
-5. Vehtari A, Gelman A, Simpson D, Carpenter B, Bürkner P-C. Rank-normalization, folding, and localization: an improved R̂ for assessing convergence of MCMC. *Bayesian Anal* (2021) 16(2):667–718. doi: 10.1214/20-BA1221
+5. Zhang Y-Z, Shi M, Holmes EC. Using metagenomics to characterize an expanding virosphere. *Cell* (2018) 172(6):1168–72. doi: 10.1016/j.cell.2018.02.043
 
-6. Robins J. A new approach to causal inference in mortality studies with a sustained exposure period — application to control of the healthy worker survivor effect. *Math Model* (1986) 7(9–12):1393–512. doi: 10.1016/0270-0255(86)90088-6
+6. He W-T, Hou X, Zhao J, Sun J, He H, Si W, et al. Virome characterization of game animals in China reveals a spectrum of emerging pathogens. *Cell* (2022) 185(7):1117–1129.e8. doi: 10.1016/j.cell.2022.02.014
 
-7. Hernán MA, Robins JM. *Causal Inference: What If.* Boca Raton: Chapman & Hall/CRC (2020).
+7. Xiang Z-F, Wang H, Yang F, et al. Metatranscriptomics reveals urbanization-driven divergence in rodent viromes and zoonotic risks in Chinese megacities. *Commun Biol* (2026) 9:1030. doi: 10.1038/s42003-026-10711-0
 
-8. Makowski D, Ben-Shachar MS, Chen SHA, Lüdecke D. Indices of effect existence and significance in the Bayesian framework. *Front Psychol* (2019) 10:2767. doi: 10.3389/fpsyg.2019.02767
+8. Gibb R, Redding DW, Chin KQ, Donnelly CA, Blackburn TM, Newbold T, et al. Zoonotic host diversity increases in human-dominated ecosystems. *Nature* (2020) 584(7821):398–402. doi: 10.1038/s41586-020-2562-8
 
-9. He W-T, Hou X, Zhao J, Sun J, He H, Si W, et al. Virome characterization of game animals in China reveals a spectrum of emerging pathogens. *Cell* (2022) 185(7):1117–1129.e8. doi: 10.1016/j.cell.2022.02.014
+9. Olival KJ, Hosseini PR, Zambrana-Torrelio C, Ross N, Bogich TL, Daszak P. Host and viral traits predict zoonotic spillover from mammals. *Nature* (2017) 546(7660):646–50. doi: 10.1038/nature22975
 
-10. Xiang Z-F, Wang H, Yang F, et al. Metatranscriptomics reveals urbanization-driven divergence in rodent viromes and zoonotic risks in Chinese megacities. *Commun Biol* (2026) 9:1030. doi: 10.1038/s42003-026-10711-0
+10. Vehtari A, Gelman A, Gabry J. Practical Bayesian model evaluation using leave-one-out cross-validation and WAIC. *Stat Comput* (2017) 27:1413–32. doi: 10.1007/s11222-016-9696-4
 
-11. Sun Q, Liu Y, Han Y, Liu W, Cao X, Li B, et al. Rodent ecology and etiological investigation in China: results from vector biology surveillance — Shandong Province, China, 2012–2022. *China CDC Wkly* (2024) 6(36):911–7. doi: 10.46234/ccdcw2024.193
+11. Kumar R, Carroll C, Hartikainen A, Martin OA. ArviZ: a unified library for exploratory analysis of Bayesian models in Python. *J Open Source Softw* (2019) 4(33):1143. doi: 10.21105/joss.01143
 
-12. Guillebaud J, Nouhin J, Hul V, Hoem T, Yanneth N, Sim S, et al. Burden of rodent-borne viruses in rodents and zoonotic risk in humans in Cambodia: a descriptive and observational study. *Microbiol Spectr* (2026). doi: 10.1128/spectrum.01394-25
+12. Abril-Pla O, Andreani V, Carroll C, Dong L, Fonnesbeck CJ, Kochurov M, et al. PyMC: a modern, and comprehensive probabilistic programming framework in Python. *PeerJ Comput Sci* (2023) 9:e1516. doi: 10.7717/peerj-cs.1516
 
-13. Dubrulle J, Kauffman K, Soarimalala V, Randriamoria T, Goodman SM, Herrera J, et al. Effect of land-use on hantavirus infection among introduced and endemic small mammals of Madagascar. *Ecol Evol* (2025) 15(4):e70914. doi: 10.1002/ece3.70914
+13. Vehtari A, Gelman A, Simpson D, Carpenter B, Bürkner P-C. Rank-normalization, folding, and localization: an improved R̂ for assessing convergence of MCMC. *Bayesian Anal* (2021) 16(2):667–718. doi: 10.1214/20-BA1221
 
-14. Xin G, Wang D, Zhang X, Deng Z, Shi M. Infectome analysis of small mammals in Southern China reveals pathogen ecology and emerging risks. *Nat Commun* (2025) 16:11299. doi: 10.1038/s41467-025-66462-9
+14. Robins J. A new approach to causal inference in mortality studies with a sustained exposure period — application to control of the healthy worker survivor effect. *Math Model* (1986) 7(9–12):1393–512. doi: 10.1016/0270-0255(86)90088-6
+
+15. Hernán MA, Robins JM. *Causal Inference: What If.* Boca Raton: Chapman & Hall/CRC (2020).
+
+16. Makowski D, Ben-Shachar MS, Chen SHA, Lüdecke D. Indices of effect existence and significance in the Bayesian framework. *Front Psychol* (2019) 10:2767. doi: 10.3389/fpsyg.2019.02767
+
+17. Sun Q, Liu Y, Han Y, Liu W, Cao X, Li B, et al. Rodent ecology and etiological investigation in China: results from vector biology surveillance — Shandong Province, China, 2012–2022. *China CDC Wkly* (2024) 6(36):911–7. doi: 10.46234/ccdcw2024.193
+
+18. Guillebaud J, Nouhin J, Hul V, Hoem T, Yanneth N, Sim S, et al. Burden of rodent-borne viruses in rodents and zoonotic risk in humans in Cambodia: a descriptive and observational study. *Microbiol Spectr* (2026). doi: 10.1128/spectrum.01394-25
+
+19. Dubrulle J, Kauffman K, Soarimalala V, Randriamoria T, Goodman SM, Herrera J, et al. Effect of land-use on hantavirus infection among introduced and endemic small mammals of Madagascar. *Ecol Evol* (2025) 15(4):e70914. doi: 10.1002/ece3.70914
+
+20. Xin G, Wang D, Zhang X, Deng Z, Shi M. Infectome analysis of small mammals in Southern China reveals pathogen ecology and emerging risks. *Nat Commun* (2025) 16:11299. doi: 10.1038/s41467-025-66462-9

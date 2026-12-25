@@ -379,8 +379,19 @@ We would rather name these than imply the revision is complete.
    reach them. Note that the PREDICT deposit in item 1 carries accessions in
    the test table itself, so one acquisition path would serve both items. We have not moved Figure S2 out of the supplement pending that
    decision.
-3. **Grouped cross-validation** at library or site level (Major 9). Not done.
-   Note that with one library per site the two groupings coincide here.
+3. ~~**Grouped cross-validation** at library or site level (Major 9)~~ —
+   **done**. Every ladder is now scored a second way, holding out one whole
+   library at a time, by running PSIS over the within-library sum of the
+   pointwise log-likelihood; with one library per site the two groupings
+   coincide, so this is the site-level comparison as well. No refitting was
+   needed. The conclusion holds: for He, host and tissue buy +34.85, the
+   host-by-family interaction +93.47, and habitat −0.54 — still nothing, and
+   slightly less than under cell-level scoring. The one step that moves is
+   site, +0.36 to −0.25, which is what section 2.8's library-equals-site
+   identity predicts. Pareto k degrades under grouping, as it must: 6 of
+   He's 206 libraries exceed 0.7 against none of its cells, and 7 of Xiang's
+   37 do, so Xiang's grouped number carries little weight and is reported as
+   such. `scripts/grouped_cv.py`, section 3.8, Table 6.
 4. **Expanded literature review** (Minor). Partly done via the readiness
    framing; the citation base is not substantially broadened.
 5. ~~Prior predictive results per dataset~~ — **done**. §2.4 now reports
