@@ -1127,8 +1127,9 @@ explicit third state behind every cell — screens a single viral lineage.
 ### 4.1 One failure, three mechanisms
 
 Read as a One Health diagnosis rather than as five separate disappointments,
-the pattern is consistent and specific. In every case the molecular layer is
-adequate and the ecological layer is lost at the same joint: habitat is
+the pattern is consistent and specific. Unbiased metagenomic sequencing has
+made the molecular layer the reliable one (5), and in every case here it is
+adequate while the ecological layer is lost at the same joint: habitat is
 recorded for the animal, and the sequencing unit is something else. Xiang's
 libraries were pooled by species × origin × year, so the field-caught animals
 survive in the pool composition but not as an arm. Xin et al. (20) placed its
@@ -1195,15 +1196,20 @@ them analysable at all.
 
 We also note a design asymmetry worth stating plainly: habitat contrasts
 drawn across host species are not the same quantity as contrasts within them.
-He's data support the former much more than the latter. Reporting a single
-habitat effect from such a design, without the overlap diagnostic, would
-attribute to habitat what is substantially a difference between badgers and
-porcupines.
+He's data support the former much more than the latter. This is not a
+hypothetical confound: host traits are among the strongest known predictors
+of which mammals carry which viruses (9), so a contrast drawn across species
+is drawing on exactly the axis that literature says dominates. Reporting a
+single habitat effect from such a design, without the overlap diagnostic,
+would attribute to habitat what is substantially a difference between badgers
+and porcupines.
 
 ### 4.3 What a unified framework has to do
 
 Calls for integration across the One Health domains usually ask for a model
-spanning them. Our experience is that the model is not the scarce part. The
+spanning them, and the case for integrating them is made on the strength of
+where emerging disease is expected to arise (1, 2). Our experience is that
+the model is not the scarce part. The
 hierarchical structure needed to carry habitat, host, lineage, site, batch
 and depth in one likelihood is standard, and it fitted on every deposit we
 gave it, converging everywhere but one rung of one ladder (He's M2, $\hat{R}$
@@ -1225,7 +1231,10 @@ inference — where are they commoner — and the gap between those is not
 closed by sequencing more deeply, since it consists of joins that were never
 made. Evolutionary and transmission inference sit further up again, each
 adding its own requirement: sequences at the unit of analysis for the first,
-linked hosts and a direction for the second. Our own evolutionary subworkflow
+linked hosts and a direction for the second. Spillover inference sits higher
+still, and the pathway framework naming its requirements — exposure, contact,
+susceptibility — makes plain how far above a detection matrix it lies (4);
+none of the five deposits measures any of the three. Our own evolutionary subworkflow
 did not run for exactly this reason, and we report that as a readiness
 finding rather than an omission.
 
@@ -1361,8 +1370,12 @@ includes zero at a design that could not have detected its own estimate.
 
 Two positives pointing in opposite directions, each confined to a particular
 reservoir and neither at the grain the estimand requires, is not evidence
-about urbanization and viral detection in general. It is what a literature
-looks like before it has the deposits to settle the question.
+about urbanization and viral detection in general. The expectation these
+deposits were asked to test — that human-dominated land supports more of the
+hosts that carry zoonotic viruses (8) — is neither supported nor contradicted
+by what we found; it is left standing, untested at the grain that would
+settle it. That is what a literature looks like before it has the deposits to
+answer its own question.
 
 Dubrulle's deposit is the instructive case, because it has none of those
 defects. It holds both poles of the estimand, compares within one host

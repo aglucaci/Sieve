@@ -413,12 +413,23 @@ We would rather name these than imply the revision is complete.
    anyone. The reference list went from 14 entries to 20, and the
    introduction from one citation to nine.
 
-   What remains is narrower than the item the reviewer raised, and it is our
-   own observation rather than theirs. The Discussion still cites none of
-   the added ecological literature — it draws on (3), (17), (19) and (20)
-   only — so its argument about where surveillance effort belongs is not yet
-   connected to the work the introduction now establishes. We record that as
-   the part of this item still open.
+   One gap remained after that, which we found ourselves rather than being
+   asked about: the Discussion cited none of the added ecological work, so
+   the introduction established a literature the argument never returned to.
+   That is now closed, by connecting each reference where the argument
+   actually rests on it rather than by distributing citations evenly. Zhang
+   et al. (5) carries the claim in §4.1 that the molecular layer is the
+   reliable one; Olival et al. (9) in §4.2 establishes that a contrast drawn
+   across host species runs along the axis that literature says dominates,
+   which makes the overlap diagnostic necessary rather than fastidious;
+   Jones et al. (1) and Allen et al. (2) in §4.3 supply the expectation that
+   motivates integration in the first place; Plowright et al. (4) places
+   spillover inference above evolutionary and transmission inference on the
+   readiness ladder, since none of the five deposits measures exposure,
+   contact or susceptibility; and Gibb et al. (8) in §4.5 names the
+   expectation these deposits were asked to test and which our nulls leave
+   standing rather than overturn. The Discussion now cites (1), (2), (4),
+   (5), (8) and (9) alongside its original four.
 5. ~~Prior predictive results per dataset~~ — **done**. §2.4 now reports
    both: He's prior-implied marginal detection rate has median 12.2% (95%
    0.7–47.7%), Xiang's 12.4% (0.6–54.2%), both passing with no warnings,
