@@ -392,8 +392,33 @@ We would rather name these than imply the revision is complete.
    He's 206 libraries exceed 0.7 against none of its cells, and 7 of Xiang's
    37 do, so Xiang's grouped number carries little weight and is reported as
    such. `scripts/grouped_cv.py`, section 3.8, Table 6.
-4. **Expanded literature review** (Minor). Partly done via the readiness
-   framing; the citation base is not substantially broadened.
+4. **Expanded literature review** (Minor). **Largely done**, and the
+   original entry here understated it until we revisited the draft. The
+   introduction carried a single citation when the reviewer read it, and
+   that one was to the author's own earlier paper — what the draft offered
+   as a literature review was one self-citation, and seven of the
+   introduction's eight paragraphs cited nothing at all. The claims left
+   unsupported were the motivating ones: that the eco-epidemiological
+   questions are answered across a gap, that virome surveys frame their
+   findings in terms of human proximity, and the land-use expectation the
+   whole paper sets out to test.
+
+   Six references were added, each resolved through Crossref by DOI rather
+   than written from memory: Jones et al. (1) and Allen et al. (2) for the
+   emerging-disease and hotspot framing, Plowright et al. (4) for spillover
+   pathways, Zhang et al. (5) for metagenomic virome surveys, Olival et al.
+   (9) for the traits linking spillover to synanthropy, and Gibb et al. (8),
+   which matters most of the six because it states the land-use expectation
+   this paper tests and the draft had never attributed that expectation to
+   anyone. The reference list went from 14 entries to 20, and the
+   introduction from one citation to nine.
+
+   What remains is narrower than the item the reviewer raised, and it is our
+   own observation rather than theirs. The Discussion still cites none of
+   the added ecological literature — it draws on (3), (17), (19) and (20)
+   only — so its argument about where surveillance effort belongs is not yet
+   connected to the work the introduction now establishes. We record that as
+   the part of this item still open.
 5. ~~Prior predictive results per dataset~~ — **done**. §2.4 now reports
    both: He's prior-implied marginal detection rate has median 12.2% (95%
    0.7–47.7%), Xiang's 12.4% (0.6–54.2%), both passing with no warnings,
