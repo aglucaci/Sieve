@@ -155,16 +155,30 @@ def variants(frame: pd.DataFrame) -> list[tuple[str, pd.DataFrame]]:
     """Each variant is a restriction a sceptical reader would ask for."""
     binary = frame.copy()
     binary["habitat"] = binary["habitat"].replace({"intermediate": EXPOSED})
+    # Every pathogen here was screened in every arm: the denominators are
+    # 226 / 242 / 282 animals for all three. A pathogen detected in one arm
+    # only is therefore a statement about its distribution, not a gap in
+    # screening, and restricting to pathogens detected at both poles would
+    # condition on the outcome -- it would drop exactly those pathogens whose
+    # habitat association is strongest. An earlier version of this script
+    # made that restriction and called it the pathogen-level analogue of
+    # gate G5. That analogy was wrong: G5 is about which host species were
+    # *sampled* where, which is a property of the design, whereas detection
+    # is the response. The restriction is kept below, because an arenavirus
+    # contrast is worth seeing, but it is named as one pathogen's effect and
+    # no longer as the valid contrast.
+    #
+    # What the pooled coefficient actually needs is a check on whether one
+    # habitat effect is shared across pathogens. That is what the
+    # per-pathogen and leave-one-out rows are for.
+    per_pathogen = [(f"{name} only", frame[frame.pathogen == name])
+                    for name in sorted(frame.pathogen.unique())]
+    leave_out = [(f"leave out {name}", frame[frame.pathogen != name])
+                 for name in sorted(frame.pathogen.unique())]
     return [
         ("all pathogens (primary)", frame),
-        ("drop hantavirus", frame[frame.pathogen != "hantavirus"]),
-        # The pathogen-level analogue of gate G5. Hantavirus and HEV-C were
-        # detected in the settlement arm and in neither other arm, so they
-        # can only contribute a between-pathogen difference to a habitat
-        # contrast. Arenavirus is the one pathogen present at both poles,
-        # and this variant is the contrast restricted to it.
-        ("both-pole pathogens only (arenavirus)",
-         frame[frame.pathogen == "arenavirus"]),
+        *per_pathogen,
+        *leave_out,
         ("rainy season only", frame[frame.season == "rainy"]),
         ("dry season only", frame[frame.season == "dry"]),
         ("semi-urban counted as settlement", binary),

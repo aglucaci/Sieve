@@ -21,7 +21,7 @@ from sieve.core import console
 from sieve.core.config import load_config, resolve_variant
 from sieve.core.io import read_json, read_table, write_json, write_table
 from sieve.core.run_record import RunRecord
-from sieve.quantify.matrix import apply_restriction
+from sieve.quantify.matrix import RestrictionNotApplicable, apply_restriction
 
 
 def _host_covariance(path: str | Path | None) -> dict[str, Any] | None:
@@ -332,7 +332,16 @@ def run_bayesian(
             name = restriction.get("name")
             sens_bar.advance(f"restriction={name}")
             try:
-                sub = apply_restriction(frame, name, tables)
+                try:
+                    sub = apply_restriction(frame, name, tables)
+                except RestrictionNotApplicable as exc:
+                    # Not the same as "nothing was removed": the restriction
+                    # could not be evaluated at all, and fitting the full
+                    # frame under its name would be a false result.
+                    sens_rows.append(
+                        {"dimension": "restriction", "variant": name,
+                         "status": "not_estimable", "reason": str(exc)})
+                    continue
                 if len(sub) < 50 or sub["habitat"].nunique() < 2:
                     sens_rows.append(
                         {"dimension": "restriction", "variant": name, "status": "not_estimable",

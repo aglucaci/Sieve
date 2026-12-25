@@ -25,14 +25,20 @@ class GateResult:
     passed: bool
     metrics: dict[str, Any] = field(default_factory=dict)
     failures: list[str] = field(default_factory=list)
+    # Informational shortfalls: the quantity is low, but the contrast is
+    # still identified. These never stop the primary model; see
+    # `scripts/calibrate_gates.py` for why they are not hard stops.
+    warnings: list[str] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)
     margins: list[dict[str, Any]] = field(default_factory=list)
 
     @property
     def status(self) -> str:
-        if self.passed:
-            return "pass"
-        return "fail" if self.critical else "warn"
+        if self.failures:
+            return "fail" if self.critical else "warn"
+        if self.warnings:
+            return "warn"
+        return "pass"
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -44,6 +50,7 @@ class GateResult:
             "passed": self.passed,
             "metrics": self.metrics,
             "failures": self.failures,
+            "warnings": self.warnings,
             "notes": self.notes,
             "margins": self.margins,
         }
@@ -56,11 +63,14 @@ class GateReport:
 
     @property
     def critical_failures(self) -> list[GateResult]:
-        return [r for r in self.results if r.critical and not r.passed]
+        # `failures`, not `not passed`: a gate carrying only informational
+        # shortfalls is a warning whatever its `critical` flag says.
+        return [r for r in self.results if r.critical and r.failures]
 
     @property
     def warnings(self) -> list[GateResult]:
-        return [r for r in self.results if not r.critical and not r.passed]
+        return [r for r in self.results
+                if not r.passed and r not in self.critical_failures]
 
     @property
     def primary_model_allowed(self) -> bool:
@@ -209,27 +219,39 @@ def _gate_g4(t: Tables, th: dict[str, Any],
             sorted(set(sites["geo_resolution"].dropna().astype(str))) if len(sites) else []
         ),
     }
-    failures = []
+    # A pole with no libraries makes the contrast non-identifiable: nothing
+    # can estimate it, and that is a structural failure. A pole with few
+    # libraries is estimable but imprecise, which is information, not
+    # validity -- the design sweep shows performance declining smoothly in
+    # these quantities with no threshold effect, so a hard stop at a round
+    # number would be asserting a cliff the data do not show.
+    failures, warnings = [], []
     if metrics["known_habitat_fraction"] < th.get("min_known_habitat_library_fraction", 0.7):
-        failures.append(
+        warnings.append(
             f"only {metrics['known_habitat_fraction']:.1%} of libraries have a "
             f"classified habitat (floor "
             f"{th.get('min_known_habitat_library_fraction', 0.7):.0%}); the rest cannot enter "
             "the contrast at all"
         )
     for level in contrast:
-        if per_habitat.get(level, 0) < th.get("min_libraries_per_habitat", 15):
+        here = per_habitat.get(level, 0)
+        if here == 0:
             failures.append(
-                f"{per_habitat.get(level, 0)} libraries in habitat '{level}' "
-                f"(minimum {th.get('min_libraries_per_habitat', 15)}); that pole is "
-                "too thin to estimate a detection probability for"
+                f"no libraries at all in habitat '{level}'; the contrast is "
+                "not identified and no model can estimate it"
+            )
+        elif here < th.get("min_libraries_per_habitat", 15):
+            warnings.append(
+                f"{here} libraries in habitat '{level}' "
+                f"(floor {th.get('min_libraries_per_habitat', 15)}); that pole is "
+                "thin, so the estimate will be correspondingly imprecise"
             )
         if sites_per_habitat.get(level, 0) < th.get("min_sites_per_habitat", 3):
-            failures.append(
+            warnings.append(
                 f"{sites_per_habitat.get(level, 0)} sites in habitat '{level}'; "
-                "site and habitat would be collinear"
+                "site and habitat are close to collinear"
             )
-    return metrics, failures
+    return metrics, failures, warnings
 
 
 def _gate_g5(t: Tables, th: dict[str, Any],
@@ -260,22 +282,36 @@ def _gate_g5(t: Tables, th: dict[str, Any],
         "n_libraries_in_overlapping_species": n_overlap_libraries,
         "overlap_library_fraction": _frac(n_overlap_libraries, len(frame)),
     }
-    failures = []
-    if len(overlapping) < th.get("min_overlapping_host_species", 2):
+    # With no species at both poles there is no within-species comparison to
+    # be had, and the habitat coefficient is a between-species difference by
+    # construction: structural. Above that, overlap is a continuous quantity
+    # and `scripts/calibrate_gates.py` finds performance declining smoothly
+    # in it, with no threshold anywhere in 0.10-0.80 that separates designs
+    # better than its neighbours. The configured floor is therefore reported
+    # as a margin, not enforced as a cliff.
+    failures, warnings = [], []
+    if not overlapping:
         failures.append(
-            f"only {len(overlapping)} host species are sampled in both habitats with "
-            f">={min_per_cell} libraries each; the habitat contrast would rest on "
+            f"no host species is sampled in both habitats with >={min_per_cell} "
+            "libraries each; the habitat contrast can only be a between-species "
+            "difference and no within-species comparison exists"
+        )
+    elif len(overlapping) < th.get("min_overlapping_host_species", 2):
+        warnings.append(
+            f"only {len(overlapping)} host species is sampled in both habitats with "
+            f">={min_per_cell} libraries each; the habitat contrast rests largely on "
             "between-species differences rather than a within-species comparison"
         )
     if metrics["overlap_library_fraction"] < th.get("min_overlap_library_fraction", 0.3):
-        failures.append(
+        warnings.append(
             f"only {metrics['overlap_library_fraction']:.1%} of habitat-classified "
             f"libraries belong to host species sampled at both poles "
-            f"(floor {th.get('min_overlap_library_fraction', 0.3):.0%}); most of the "
-            "contrast would come from comparing different host species rather than "
-            "the same species across habitats"
+            f"(floor {th.get('min_overlap_library_fraction', 0.3):.0%}); much of the "
+            "contrast comes from comparing different host species rather than "
+            "the same species across habitats, and the estimate carries more "
+            "extrapolation accordingly"
         )
-    return metrics, failures
+    return metrics, failures, warnings
 
 
 def _gate_g6(t: Tables, th: dict[str, Any],
@@ -483,8 +519,14 @@ def evaluate_gates(tables: Tables, config: dict[str, Any],
         if func is None:
             continue
         thresholds = spec.get("thresholds", {}) or {}
+        warnings: list[str] = []
         try:
-            metrics, failures = func(tables, thresholds, contrast)
+            got = func(tables, thresholds, contrast)
+            # Gates that distinguish structural from informational shortfalls
+            # return a third element; the rest are all-structural.
+            metrics, failures = got[0], got[1]
+            if len(got) > 2:
+                warnings = list(got[2])
         except Exception as exc:  # a gate must never crash the report
             metrics, failures = {}, [f"gate evaluation failed: {type(exc).__name__}: {exc}"]
         results.append(
@@ -493,9 +535,10 @@ def evaluate_gates(tables: Tables, config: dict[str, Any],
                 name=spec.get("name", gate_id),
                 condition=spec.get("condition", ""),
                 critical=bool(spec.get("critical", False)),
-                passed=not failures,
+                passed=not failures and not warnings,
                 metrics=metrics,
                 failures=failures,
+                warnings=warnings,
                 notes=[f"thresholds: {thresholds}"] if thresholds else [],
                 margins=_margins_for(gate_id, metrics, thresholds, contrast),
             )

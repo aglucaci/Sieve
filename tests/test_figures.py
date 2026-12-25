@@ -488,3 +488,36 @@ def test_the_inline_figures_are_small_enough_to_track() -> None:
     assert total < 2 * 1024 * 1024, f"{total/1024/1024:.2f} MB in {inline}"
     for f in files:
         assert f.stat().st_size < 400 * 1024, f.name
+
+
+def test_panel_d_draws_the_grid_whenever_any_deposit_has_one():
+    """Figure 5d must show the draw-sensitivity grid its legend describes.
+
+    The grid is written for whichever deposit's result was in question, which
+    need not be the primary one. The panel previously consulted only the
+    primary store, so in the combined report -- where He is primary and the
+    grid belongs to Xiang -- it silently fell through to the held-out folds
+    and was published under a legend describing the grid. The figure and its
+    caption disagreed, which is the failure this guards.
+    """
+    root = Path(__file__).resolve().parent.parent
+    tables = root / "results" / "report" / "tables"
+    if not tables.exists():  # pragma: no cover - results/ is not tracked
+        pytest.skip("report tables not built in this checkout")
+
+    grid_anywhere = list(root.glob(
+        "results/*/bayesian/draw_sensitivity.parquet"))
+    if not grid_anywhere:  # pragma: no cover
+        pytest.skip("no deposit has a draw-sensitivity grid")
+
+    assert (tables / "Figure5d_draw_sensitivity.parquet").exists(), (
+        "a deposit has a draw-sensitivity grid but the combined report's "
+        "panel d did not draw it")
+
+    doc = (root / "docs" / "FRONTIERS_MANUSCRIPT.md").read_text()
+    grid = pd.read_parquet(tables / "Figure5d_draw_sensitivity.parquet")
+    # The legend's two headline counts must match the panel's own data.
+    assert str(len(grid)) in doc, f"{len(grid)} fits not stated in the legend"
+    failed = int((~grid["converged"]).sum())
+    assert str(failed) in doc, (
+        f"{failed} non-converged fits not stated in the legend")

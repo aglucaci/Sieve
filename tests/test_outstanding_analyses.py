@@ -146,3 +146,46 @@ def test_heterogeneity_marks_the_pooled_mean_as_unquotable() -> None:
     doc = " ".join(m.__doc__.split())
     assert "do not share an estimand" in doc, doc[:200]
     assert "Tau is the quantity of interest here, not the pooled mean" in doc
+
+
+def test_an_inapplicable_restriction_is_never_a_silent_pass_through():
+    """A restriction that cannot be evaluated must not return every row.
+
+    `no_pools` previously returned the unrestricted frame whenever the host
+    table was missing, so the caller fitted all 10,094 pooled cells and
+    labelled the result "no_pools". A pooled-library analysis published as a
+    pools-excluded one is the worst available outcome, and it is invisible
+    in the output: the row looks like an ordinary successful fit.
+    """
+    import pandas as pd
+    import pytest
+
+    from sieve.quantify.matrix import RestrictionNotApplicable, apply_restriction
+
+    frame = pd.DataFrame({
+        "host_id": ["h1", "h2", "h3"],
+        "habitat": ["settlement", "wild", "settlement"],
+        "y": [0, 1, 0],
+        "virus_unit": ["v1", "v1", "v2"],
+    })
+
+    # No host table at all.
+    with pytest.raises(RestrictionNotApplicable):
+        apply_restriction(frame, "no_pools", {})
+
+    # A host table that cannot answer the question.
+    with pytest.raises(RestrictionNotApplicable):
+        apply_restriction(frame, "no_pools",
+                          {"hosts": pd.DataFrame({"host_id": ["h1"]})})
+
+    # When it *can* be answered, it restricts rather than raising.
+    hosts = pd.DataFrame({"host_id": ["h1", "h2", "h3"],
+                          "pool_status": ["individual", "pool", "individual"]})
+    got = apply_restriction(frame, "no_pools", {"hosts": hosts})
+    assert sorted(got["host_id"]) == ["h1", "h3"]
+
+    # Every animal pooled is an empty frame, not an exception: the question
+    # was answerable and the answer is "none remain".
+    all_pooled = pd.DataFrame({"host_id": ["h1", "h2", "h3"],
+                               "pool_status": ["pool"] * 3})
+    assert len(apply_restriction(frame, "no_pools", {"hosts": all_pooled})) == 0

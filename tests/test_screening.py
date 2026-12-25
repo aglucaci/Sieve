@@ -486,6 +486,12 @@ def test_shandong_sensitivity_variants_are_defined_in_the_script():
     got = [(name, len(sub)) for name, sub in mod.variants(frame)]
     assert got == [
         ("all pathogens (primary)", 27),
+        # The published panel is 2 viruses and 5 bacteria, so the virus-only
+        # row is the one that answers this manuscript's question; it is
+        # pinned here beside the whole-panel fit so neither can be dropped
+        # without the test saying so.
+        ("viruses only", 8),
+        ("bacteria only", 19),
         ("drop Hantavirus", 23),
         ("drop the two all-zero pathogens", 19),
         ("urban residential only as settlement", 20),

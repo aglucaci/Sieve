@@ -63,8 +63,17 @@ def variants(frame: pd.DataFrame) -> list[tuple[str, pd.DataFrame]]:
     # ask what the contrast looks like when settlement is only one of them.
     rural = "Rural residential areas"
     urban = "Urban residential areas"
+    # The published panel is 2 viruses and 5 bacteria. A contrast fitted over
+    # the whole panel is a pathogen-detection association, not a virome one,
+    # so the virus-only restriction is not an afterthought among the
+    # sensitivity rows: it is the only row of this deposit that answers the
+    # question the rest of the manuscript asks. It is reported as such.
+    viruses = frame[frame.pathogen_kind == "virus"]
+    assert viruses.pathogen.nunique() == 2, sorted(viruses.pathogen.unique())
     return [
         ("all pathogens (primary)", frame),
+        ("viruses only", viruses),
+        ("bacteria only", frame[frame.pathogen_kind == "bacterium"]),
         ("drop Hantavirus", frame[frame.pathogen != "Hantavirus"]),
         ("drop the two all-zero pathogens",
          frame[~frame.pathogen.isin(allzero)]),

@@ -48,6 +48,45 @@
 
 schema_version: 1
 
+# How these candidates were found.
+#
+# This is a purposive, iterative survey and NOT an exhaustive systematic
+# review. Saying so is the point: conclusions drawn from it are about the
+# datasets reachable this way, not about the whole published literature, and
+# a reader deciding how far they generalize needs that distinction. No
+# PRISMA-style protocol was registered in advance, no search was exhaustive,
+# and no original investigator was contacted for unpublished metadata -- all
+# three are recoverable, and the last would likely change several verdicts.
+#
+# The survey ran in four passes, each starting where the previous one ran
+# out. Each pass is recorded so a fifth does not re-find what is already here.
+#
+#   1. Virome literature with an explicit habitat or urbanisation axis,
+#      searched through Europe PMC and PubMed and followed by citation
+#      chaining from the retrieved papers.
+#   2. Best remaining candidates from the same literature, chased for a
+#      published library x lineage table rather than a species list.
+#   3. 2026-12-18: aggregate-evidence sources -- studies that publish a
+#      denominator table rather than a detection matrix, which is how the
+#      three stratum deposits entered.
+#   4. 2026-12-18: the land-use ecology literature rather than the virome
+#      literature, searched because the virome literature's habitat axes kept
+#      turning out to be captivity rather than settlement.
+#
+# Eligibility, applied in this order: a mammal host; a habitat or land-use
+# contrast that is published, not inferred; a response that distinguishes
+# detection from non-detection; and a retrievable artifact. A study failing
+# the third is recorded rather than dropped, because "no published
+# denominator" is itself one of this project's findings.
+#
+# Known limits of the survey, which the manuscript must state:
+#   - English-language sources only.
+#   - Open-access and author-deposited artifacts only; paywalled
+#     supplementary files were not purchased.
+#   - Searches ran to 2026-12-19; anything deposited later is absent.
+#   - Two candidates are `blocked` by bot detection and were never screened,
+#     so their verdicts are unknown rather than negative.
+
 # Controls. Every scan screens these first: if the known-suitable dataset stops
 # screening as suitable, or the known-unsuitable one starts, the screener has
 # regressed and the rest of the run cannot be trusted.

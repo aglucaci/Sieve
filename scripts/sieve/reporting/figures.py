@@ -1631,7 +1631,6 @@ def figure5(store: ArtifactStore, style: dict[str, Any], out_dir: Path,
                 "files": _save(fig, out_dir, "Figure5", style), "source_tables": {}}
 
     palette = style.get("palette", {})
-    exposed, reference = store.contrast_levels()
     gs = _grid(fig)
     sources: dict[str, pd.DataFrame] = {}
 
@@ -1733,7 +1732,16 @@ def figure5(store: ArtifactStore, style: dict[str, Any], out_dir: Path,
     # project that excluded zero was a fact about the data or about how long
     # the chains ran. Where that sweep exists it belongs here; the held-out
     # folds are a weaker check already covered by panels b and c.
-    draw_sens = store.draw_sensitivity()
+    # The grid is written for whichever deposit's result was in question,
+    # which need not be the primary one. Looking only at the primary store
+    # silently dropped this panel out of the combined report and drew the
+    # held-out folds instead, under a legend describing the grid.
+    draw_sens, draw_sens_store = None, None
+    for candidate in _all_stores(store, compare):
+        table = candidate.draw_sensitivity()
+        if table is not None and len(table):
+            draw_sens, draw_sens_store = table, candidate
+            break
     if draw_sens is not None and len(draw_sens):
         d = draw_sens.sort_values(["draws_per_chain", "seed"])
         lengths = sorted(d["draws_per_chain"].unique())
@@ -1767,7 +1775,8 @@ def figure5(store: ArtifactStore, style: dict[str, Any], out_dir: Path,
         ax.set_xticklabels([str(n) for n in lengths])
         ax.set_xlim(-0.5, len(lengths) - 0.5)
         ax.set_xlabel("Post-warmup draws per chain")
-        ax.set_ylabel(f"{exposed.capitalize()} \u2212 {reference}")
+        grid_exposed, grid_reference = draw_sens_store.contrast_levels()
+        ax.set_ylabel(f"{grid_exposed.capitalize()} \u2212 {grid_reference}")
         # Both reference lines were labelled inside the plot and both labels
         # landed on intervals; the mean now lives in the caption, and "no
         # effect" sits under the zero line at the right margin, which is clear.
@@ -1776,7 +1785,10 @@ def figure5(store: ArtifactStore, style: dict[str, Any], out_dir: Path,
 
         n_excl = int(d["excludes_zero"].sum())
         n_conv = int(d["converged"].sum())
-        ax.set_title("Does the result survive a longer chain?", fontsize=7)
+        # Name the deposit: the grid need not belong to the primary one.
+        grid_name = _dataset_label(draw_sens_store).split("\u00b7")[0].strip()
+        ax.set_title(f"Does the result survive a longer chain? ({grid_name})",
+                     fontsize=7)
         _caption(ax,
                  f"One interval per fit, {d['seed'].nunique()} sampler seeds at each "
                  f"chain length; {n_conv} of {len(d)} clear the\nconvergence gates "

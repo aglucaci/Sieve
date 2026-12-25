@@ -40,6 +40,22 @@ TABLE1 = {
     "Francisella tularensis":     ([241, 2, 271, 6],     [1, 0, 0, None]),
 }
 
+# The published panel is not virological. Two of the seven agents are viruses
+# and five are bacteria, so a contrast fitted over the whole panel estimates a
+# pathogen-detection association and NOT a virome one. The kind is carried on
+# every row so that a virus-only contrast can be fitted and reported beside it
+# rather than the distinction being left to the reader.
+PATHOGEN_KIND = {
+    "Hantavirus": "virus",
+    "Dabie bandavirus": "virus",
+    "Leptospira interrogans": "bacterium",
+    "Rickettsia typhi": "bacterium",
+    "Orientia tsutsugamushi": "bacterium",
+    "Anaplasma phagocytophilum": "bacterium",
+    "Francisella tularensis": "bacterium",
+}
+assert set(PATHOGEN_KIND) == set(TABLE1), "every agent needs a kind"
+
 RODENTS = {  # captures per habitat, for the denominator context
     "Rattus norvegicus": [986, 525, 561, 47],
     "Rattus flavipectus": [17, 6, 11, 0],
@@ -54,6 +70,7 @@ for pathogen, (screened, positive) in TABLE1.items():
         rows.append({
             "dataset": "shandong_vector_surveillance",
             "pathogen": pathogen,
+            "pathogen_kind": PATHOGEN_KIND[pathogen],
             "habitat_published": h,
             "habitat": SIEVE_HABITAT[h],
             "n_screened": n,
@@ -83,6 +100,21 @@ hosts = pd.DataFrame(
      for s, counts in RODENTS.items() for h, n in zip(HABITATS, counts)])
 tot = hosts.groupby("habitat_published").n_captured.sum().to_dict()
 assert [tot[h] for h in HABITATS] == [2047, 1014, 1028, 56], tot
+
+# The two published tables do not share a denominator, and the mismatch is
+# not uniform: three habitats screen fewer animals than were caught, which is
+# ordinary, but "other habitats" screens 394 for hantavirus against 56
+# captures. That arm carries the whole negative contrast, so the discrepancy
+# is pinned here rather than left for a reader to notice. It is a property of
+# the source, not of the transcription: every total the paper prints
+# reproduces from the cells above.
+SCREENED_OVER_CAPTURED = {"Other habitats": (394, 56)}
+for habitat, (screened, captured) in SCREENED_OVER_CAPTURED.items():
+    got_screened = int(
+        frame[(frame.pathogen == "Hantavirus")
+              & (frame.habitat_published == habitat)].n_screened.iloc[0])
+    assert got_screened == screened, (habitat, got_screened, screened)
+    assert tot[habitat] == captured, (habitat, tot[habitat], captured)
 
 # Everything above is arithmetic on constants, so importing this module is
 # the check and nothing else. The writes are deliberately under __main__:

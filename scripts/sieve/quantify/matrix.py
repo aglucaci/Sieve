@@ -387,13 +387,28 @@ def _restrict_overlap_only(frame: pd.DataFrame) -> pd.DataFrame:
     return frame[frame["host_species"].isin(keep)]
 
 
+class RestrictionNotApplicable(RuntimeError):
+    """A restriction could not be evaluated, as distinct from removing nothing.
+
+    Returning the unrestricted frame in that case is the dangerous outcome:
+    the caller fits every row and labels the result with the restriction's
+    name, so a pooled-library analysis is published as a no-pools one. An
+    exception forces the caller to record the restriction as not estimable,
+    which is what an unanswerable question deserves.
+    """
+
+
 def _restrict_no_pools(frame: pd.DataFrame, tables: dict[str, pd.DataFrame]) -> pd.DataFrame:
     hosts = tables.get("hosts", pd.DataFrame())
-    if hosts.empty:
-        return frame
-    singles = set(hosts.loc[hosts["pool_status"].astype(str) == "individual", "host_id"].astype(str))
+    if hosts.empty or "pool_status" not in hosts.columns:
+        raise RestrictionNotApplicable(
+            "no host table with pool_status, so individually sequenced "
+            "animals cannot be identified")
     if "host_id" not in frame.columns:
-        return frame
+        raise RestrictionNotApplicable(
+            "the analysis frame carries no host_id, so pool status cannot "
+            "be joined to it")
+    singles = set(hosts.loc[hosts["pool_status"].astype(str) == "individual", "host_id"].astype(str))
     return frame[frame["host_id"].astype(str).isin(singles)]
 
 

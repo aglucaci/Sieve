@@ -3,6 +3,26 @@
 # A *critical* gate failure stops the primary Bayesian habitat analysis and
 # emits an explanatory QC report. Descriptive analyses still run, and are
 # labelled as descriptive-only in every downstream output.
+#
+# Each gate distinguishes two kinds of shortfall, because they do not deserve
+# the same response:
+#
+#   structural    the contrast is not identified -- a pole with no libraries,
+#                 no host species at both poles, a response that cannot
+#                 express non-detection. No model can repair it, so it is a
+#                 hard stop regardless of sample size.
+#   informational the contrast is identified but the data are thin. The
+#                 estimate is imprecise and carries extrapolation, which the
+#                 posterior already expresses. These are reported as warnings
+#                 with the quantity attached, never as stops.
+#
+# The numeric floors below are informational. They were set by reasoning
+# about identification, not fitted, and `scripts/calibrate_gates.py` tests
+# them against the design sweep: host overlap predicts bias and power
+# strongly and *smoothly*, with no threshold in 0.10-0.80 that separates
+# designs better than its neighbours. A floor is therefore a useful reported
+# margin and a poor cliff, and an earlier version of this file was wrong to
+# stop a deposit at 29.1% overlap while admitting one at 30.1%.
 
 schema_version: 1
 

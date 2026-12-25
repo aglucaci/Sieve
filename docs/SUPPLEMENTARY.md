@@ -53,7 +53,7 @@ effect that generated each dataset, confirming the estimator returns what
 was put in before it is used to ask what a deposit would need. (b, c) The
 proportion of replicates excluding zero against libraries per arm, one panel
 per effect size, with one line per host-overlap band and a dotted line at
-80%; 32 replicates per point. Host overlap is the quantity gate G5 scores,
+80%; 24 replicates per point, 864 fits in all. Host overlap is the quantity gate G5 scores,
 and 29% is He's realised value against the 30% floor. (d) The same
 proportion at an effect of 0.35 on the logit, as a grid of host overlap
 against libraries per arm, each cell labelled. Stars mark where the two

@@ -44,6 +44,17 @@ models:
     terms: [intercept, virus_family, virus_lineage, depth, pool_size, time, batch,
             host, tissue, site]
 
+  M2H:
+    label: "Habitat alone"
+    purpose: >-
+      M2 plus the habitat term and nothing else. M3 adds habitat and the
+      host x family interaction together, so the M2 -> M3 gain cannot be
+      attributed to habitat; this rung exists so that habitat's own
+      contribution to predictive performance is identified. M2 -> M2H is
+      habitat, M2H -> M3 is the interaction.
+    terms: [intercept, virus_family, virus_lineage, depth, pool_size, time, batch,
+            host, tissue, site, habitat]
+
   M3:
     label: "Primary habitat comparison"
     purpose: "Adds the settlement-vs-wild term and the host x family interaction."

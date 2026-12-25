@@ -6,12 +6,47 @@
 
 **Correspondence:** Alexander G. Lucaci, agl4001@med.cornell.edu
 
-> **Draft status.** Every number in this manuscript is read from the
-> artifacts in `results/`, and was last checked against them on 2026-12-19
-> by the comparison in `scripts/` rather than by hand. Nothing here is a
-> released estimate: both library-level deposits are stopped by a critical
-> data gate, and every posterior reported below was obtained by overriding
-> that stop with `--despite-gates`.
+> # ⚠ SUPERSEDED — do not cite from this document
+>
+> **This draft is superseded by
+> [`FRONTIERS_MANUSCRIPT.md`](FRONTIERS_MANUSCRIPT.md), which is the
+> maintained version.** Peer review identified errors here that changed two
+> reported conclusions. They are listed below so that nobody acts on the
+> stale text; the corrections and their evidence are in
+> [`REVIEW_RESPONSE.md`](REVIEW_RESPONSE.md).
+>
+> 1. **Cambodia (Guillebaud) is wrong below.** This draft dismisses the
+>    positive habitat association on the grounds that two of three genera
+>    were detected in one arm only, calling it "the pathogen-level analogue
+>    of gate G5". Every genus was screened in every arm, so that restriction
+>    conditions on the response. Per-genus and leave-one-out fits show the
+>    association survives dropping either contributing genus
+>    (leave-out-hantavirus: +0.0217, 95% HDI +0.0029 to +0.0404). The
+>    correct caveat is between-genus heterogeneity, not invalidity.
+> 2. **Shandong (Sun) is not a virome result below.** The published panel is
+>    two viruses and five bacteria. The virus-only contrast is −0.0024
+>    (−0.0066, −0.0000019); bacteria-only is a null.
+> 3. **The gate verdicts changed.** Calibration against the design sweep
+>    shows host overlap predicts bias and power smoothly, with no threshold
+>    effect, so stopping a deposit at 29.1% while admitting one at 30.1% was
+>    not defensible. G4 and G5 now warn rather than stop, and the
+>    `--despite-gates` framing below no longer applies.
+> 4. **The model ladder below confounds habitat with host × family.** An
+>    added rung separates them: habitat buys −0.34 ELPD, the interaction
+>    +92.22.
+> 5. **Figure 5d did not show what its legend described** (held-out folds in
+>    place of the 24-fit sampler grid). Fixed in the figure module.
+>
+> 6. **The design-sweep numbers below do not match the artifact.** This
+>    draft describes 32 replicates per cell and 1,152 fits; the sweep in
+>    `results/simulation/design.parquet` has 24 replicates and 864 fits, and
+>    the derived figures differ (the best cell at He's own effect is 62.5%,
+>    not 34%). The superseding draft is recomputed from the artifact.
+>
+> Smaller corrections — "sixteenfold" for an eightfold range of chain
+> lengths, M0 described as an intercept-only model, and a claim that every
+> fit converged when He's M2 did not — are also carried only in the
+> superseding draft.
 
 ---
 
@@ -826,7 +861,7 @@ per chain, four chains, six seeds each, 24 fits in all.
 
 **None of the 24 fits excludes zero**, the six at 500 draws included
 (Figure 5d). The posterior mean lies between 0.0580 and 0.0621 in every one
-of them, a spread of 0.004 across a sixteenfold range of chain length, while
+of them, a spread of 0.004 across an eightfold range of chain length, while
 the lower bound of the 95% interval ranges from −0.0154 to −0.0012 and is
 negative throughout; at 500 draws it averages −0.0087 against the +0.0008 of
 the fit we first obtained.

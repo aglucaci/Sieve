@@ -9,9 +9,9 @@
 
 Dear Topic Editors,
 
-We submit **"Can public viromes bridge viral ecology and human health? A
-pre-specified, gated reanalysis of the settlement-versus-wild contrast"** for
-consideration in this Research Topic.
+We submit **"From viral discovery to ecological inference: evaluating the
+readiness of public virome data for One Health research"** for consideration
+in this Research Topic.
 
 Your call identifies the problem directly: research "remains fragmented across
 environmental, animal, plant, and human health domains," and that gap "limits
@@ -26,8 +26,21 @@ atlas spanning human-dense and peri-urban settings. That study could speak to
 an urban gradient because the gradient was a sampling variable from the
 outset. The present manuscript asks the same question one level up the
 transmission chain — in animal hosts, where spillover risk is actually
-realised — and finds that the public record there cannot support it, for
-reasons we can name precisely.
+realised — and finds that the public record there largely cannot support it,
+for reasons we can name precisely.
+
+We should set one expectation directly. Your invitation suggested that a
+metatranscriptomic manuscript on urban transmission "would resolve" the
+integration gap. This manuscript does not resolve it. Of five deposits that
+reached a model, the two metatranscriptomic ones cannot address the target
+contrast at all — one lacks a settlement arm, the other a wild arm — and
+three targeted-assay deposits answer narrower questions with results that
+point in opposite directions. What the manuscript offers instead is a
+measurement of why, in terms a depositor can act on, and a framework —
+inferential readiness — for deciding in advance which claims a given dataset
+can support. We believe that is the more useful contribution, and that a
+Research Topic on bridging these domains is the right place for it, but we
+would rather you knew before review than after.
 
 We asked the simplest question at the ecology–health interface — do animals
 living alongside people carry more detectable viruses than conspecifics in
@@ -124,10 +137,21 @@ ORCID 0000-0002-6632-6156
    invitation's wording, because the invitation's framing would overclaim.
 
 3. **Article type.** Original Research fits (there are data, models and
-   results). Methods is defensible if the gate framework is the headline
-   contribution rather than the deposits. Hypothesis and Theory is the weakest
-   fit — the claims are empirical. Frontiers charges an APC on acceptance;
-   confirm the fee and any institutional waiver before submitting.
+   results). Methods is now the stronger alternative than it was: after
+   revision the readiness framework, the gate calibration and the design
+   analysis carry the contribution, and a reviewer has suggested Methods
+   explicitly on that basis. Hypothesis and Theory is the weakest fit — the
+   claims are empirical. Frontiers charges an APC on acceptance; confirm the
+   fee and any institutional waiver before submitting.
+
+   **Revision note.** The manuscript was substantially revised in response to
+   a peer-review assessment; `docs/REVIEW_RESPONSE.md` is the point-by-point
+   reply. Two reported conclusions changed: the Cambodia habitat association
+   is now reported as surviving its restrictions rather than failing them,
+   and the Shandong deposit is reported on its two viruses rather than on a
+   panel that is five-sevenths bacterial. The quality gates were recalibrated
+   and two of them reclassified from stops to warnings. Anyone comparing this
+   version against an earlier draft should read that file first.
 
 4. **Author list and affiliation are final**: single author, Alexander G.
    Lucaci, Weill Cornell Medicine, New York, NY, USA, corresponding at

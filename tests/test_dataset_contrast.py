@@ -293,11 +293,16 @@ def _gate_records():
 
 
 def test_a_failing_gate_reports_at_least_one_failing_margin():
-    """A gate that stopped the run must be able to say by how much.
+    """A gate that stopped or warned must be able to say by how much.
 
     The margin is derived from the same thresholds and metrics the failure
     text is written from, so the two cannot disagree without one of them
     being wrong.
+
+    A gate has three outcomes, not two: a structural failure that stops the
+    run, an informational warning that does not, and a pass. Both of the
+    first two are a shortfall against a declared bound, so both must carry a
+    failing margin; only a clean pass must carry none.
     """
     seen = 0
     for dataset, gate in _gate_records():
@@ -306,8 +311,10 @@ def test_a_failing_gate_reports_at_least_one_failing_margin():
             continue
         seen += 1
         failing = [m for m in margins if not m["passed"]]
-        if gate["failures"]:
-            assert failing, f"{dataset} {gate['gate_id']} failed with no margin"
+        short = gate["failures"] + gate.get("warnings", [])
+        if short:
+            assert failing, (
+                f"{dataset} {gate['gate_id']} fell short with no margin")
         else:
             assert not failing, (
                 f"{dataset} {gate['gate_id']} passed but reports a failing margin")
