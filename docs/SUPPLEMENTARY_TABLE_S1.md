@@ -1,6 +1,6 @@
 # Supplementary Table S1 — the screening registry
 
-Every one of the 24 candidate datasets considered, of which 5 were fitted. Generated from `config/screening_candidates.yaml` by `scripts/make_screening_table.py`; the machine-readable form is `docs/screening_registry.csv`.
+Every one of the 25 candidate datasets considered, of which 5 were fitted. Generated from `config/screening_candidates.yaml` by `scripts/make_screening_table.py`; the machine-readable form is `docs/screening_registry.csv`.
 
 | # | Dataset | Country | Unit | Response states | Habitat axis | Panel | Status | Fitted | Deficiency |
 |---|---|---|---|---|---|---|---|---|---|
@@ -18,16 +18,17 @@ Every one of the 24 candidate datasets considered, of which 5 were fitted. Gener
 | 12 | hainan_rattus | China | none | none | — | none | no_artifact | no | recoverable (authors hold the table) |
 | 13 | chile_protected_unprotected | Chile | animal | denominator | protected areas vs unprotected areas, both in natural landscapes | viral | reachable | no | unknown (not screened) |
 | 14 | madagascar_thaiv | Madagascar | habitat_stratum | denominator | inside houses vs other peridomestic habitats | viral | reachable | no | unknown (not screened) |
-| 15 | spain_rathev_national | Spain | animal | denominator | urban settings vs farms | viral | reachable | no | unknown (not screened) |
-| 16 | spain_rathev_small_mammals | Spain | animal | denominator | urban areas, small ruminant farms and rural areas | viral | reachable | no | unknown (not screened) |
-| 17 | urban_rat_review_2026 | multiple | study | denominator | none — every study is urban | viral | verified_suitable | no | n/a (suitable) |
-| 18 | xin2025_guangdong | China | library | three_state | residential vs agricultural | mixed | verified_suitable | no | n/a (suitable) |
-| 19 | btcn_virome | China | none | none | — | none | verified_unsuitable | no | structural |
-| 20 | guangzhou_rodent_shrew | China | habitat_stratum | three_state | — | viral | verified_unsuitable | no | structural |
-| 21 | kenya_kibera_taita | Kenya | habitat_stratum | denominator | Kibera informal settlement (urban) vs Taita Hills (rural) | viral | verified_unsuitable | no | structural |
-| 22 | kenya_laikipia_landuse | Kenya | animal | denominator | paired cropland / pastoral / conserved sites, by design | non_viral | verified_unsuitable | no | structural |
-| 23 | redfox_urban_rural | Australia | library | positives_only | urban vs rural land use, by design | viral | verified_unsuitable | no | structural |
-| 24 | suburban_city_rodents | China | none | none | — | none | verified_unsuitable | no | structural |
+| 15 | predict_eptp_consortium | multiple | animal | three_state | human-wildlife interface, assigned per surveillance site by the consortium | viral | reachable | no | unknown (not screened) |
+| 16 | spain_rathev_national | Spain | animal | denominator | urban settings vs farms | viral | reachable | no | unknown (not screened) |
+| 17 | spain_rathev_small_mammals | Spain | animal | denominator | urban areas, small ruminant farms and rural areas | viral | reachable | no | unknown (not screened) |
+| 18 | urban_rat_review_2026 | multiple | study | denominator | none — every study is urban | viral | verified_suitable | no | n/a (suitable) |
+| 19 | xin2025_guangdong | China | library | three_state | residential vs agricultural | mixed | verified_suitable | no | n/a (suitable) |
+| 20 | btcn_virome | China | none | none | — | none | verified_unsuitable | no | structural |
+| 21 | guangzhou_rodent_shrew | China | habitat_stratum | three_state | — | viral | verified_unsuitable | no | structural |
+| 22 | kenya_kibera_taita | Kenya | habitat_stratum | denominator | Kibera informal settlement (urban) vs Taita Hills (rural) | viral | verified_unsuitable | no | structural |
+| 23 | kenya_laikipia_landuse | Kenya | animal | denominator | paired cropland / pastoral / conserved sites, by design | non_viral | verified_unsuitable | no | structural |
+| 24 | redfox_urban_rural | Australia | library | positives_only | urban vs rural land use, by design | viral | verified_unsuitable | no | structural |
+| 25 | suburban_city_rodents | China | none | none | — | none | verified_unsuitable | no | structural |
 
 ## Why each candidate was or was not fitted
 
@@ -148,7 +149,16 @@ Every one of the 24 candidate datasets considered, of which 5 were fitted. Gener
 - Depth: not_applicable
 - Assessment: Not yet retrieved. Reported prevalences are 111/897 Rattus rattus and 2/125 Mus musculus, which is a denominator table with two host species and so could in principle pass the overlap gate. Against it: one viral lineage only, and the habitat variable is inside-house versus other peridomestic habitat, which is a within-settlement contrast rather than the settlement-versus-wild axis the project declares. Lowest priority of the three; listed so the next survey does not re-find it.
 
-**15. spain_rathev_national** — National survey of the rat hepatitis E virus in rodents in Spain, 2022 to 2023
+**15. predict_eptp_consortium** — PREDICT Emerging Pandemic Threats Project - Consensus PCR Test Results
+
+- DOI: 10.5281/zenodo.19476381
+- Sampling: Roughly 826,000 individual PCR tests across 30+ countries, 2009-2019, estimated from the compressed row density of the mirrored test table; a 28,031-row sample from three countries alone holds 4,143 specimens and 62 host species.
+- Arms present: urban — yes; wild/non-built — yes
+- Panel: viral, 10 lineages
+- Depth: not_applicable
+- Assessment: Identified 2026-12-25 as the candidate positive control for the information-loss validation, and it is the only candidate in this registry that carries the three-state response EXPLICITLY rather than by inference. Each row of the test table is one specimen x one viral family, with TestResult in {Positive, Negative, Testing not completed} -- so tested-and-absent and never-assessed are distinct values in the source, not reconstructed by us. Ten viral families are assayed by consensus PCR, a median of five to six per specimen. In the three-country sample 30 of 62 host species appear at more than one site, so the host-overlap requirement of G5 is reachable rather than hopeful. …
+
+**16. spain_rathev_national** — National survey of the rat hepatitis E virus in rodents in Spain, 2022 to 2023
 
 - DOI: 10.2807/1560-7917.es.2025.30.12.2400473
 - Sampling: 481 rats analysed, 125 positive (26.0%, 95% CI 22.3-30.1). From the abstract.
@@ -157,7 +167,7 @@ Every one of the 24 candidate datasets considered, of which 5 were fitted. Gener
 - Depth: not_applicable
 - Assessment: Two arms with a denominator behind each, at animal grain: ratHEV in urban settings (25.6%) against farms (29.8%), over 481 rats of two Rattus species. The contrast is settlement against agricultural -- He's estimand, not the settlement-against-wild one the paper poses -- and there is no unbuilt arm. One viral lineage, by targeted RT-qPCR. Both Rattus species appear to span the two settings, so overlap is plausible, but the per-setting denominators and the species-by-setting breakdown are not in the abstract and the tables are not retrieved.
 
-**16. spain_rathev_small_mammals** — Occurrence and genetic diversity of the zoonotic rat hepatitis E virus in small mammal species, Spain
+**17. spain_rathev_small_mammals** — Occurrence and genetic diversity of the zoonotic rat hepatitis E virus in small mammal species, Spain
 
 - DOI: 10.1186/s13567-025-01492-1
 - Sampling: 514 animals of seven small mammal species, 15 positive (2.9%, 95% CI 1.8-4.8). From the abstract.
@@ -166,7 +176,7 @@ Every one of the 24 candidate datasets considered, of which 5 were fitted. Gener
 - Depth: not_applicable
 - Assessment: The abstract carries a three-state response in miniature: of seven species screened, three were positive with explicit denominators (house mice 11/76, common voles 2/288, garden dormice 2/8) and the remaining four were screened and negative. Absence is reported, not omitted. One viral lineage. Three habitat labels are named -- urban, small ruminant farms, rural -- but "rural" in a Spanish farmland context is unlikely to be an unbuilt arm, and the abstract does not give counts per habitat. The same open question as the Madagascar candidate: the per-habitat cells decide it and they are not retrieved.
 
-**17. urban_rat_review_2026** — Viral pathogens in urban rats: a One Health systematic review
+**18. urban_rat_review_2026** — Viral pathogens in urban rats: a One Health systematic review
 
 - DOI: 10.1016/j.onehlt.2026.101468
 - Sampling: 70 studies, tabulated as 145 country-study-virus rows; 40 of those report zero positives out of a stated denominator. Counted from the six in-body tables.
@@ -175,7 +185,7 @@ Every one of the 24 candidate datasets considered, of which 5 were fitted. Gener
 - Depth: not_applicable
 - Assessment: Retrieved and tabulated 2026-12-17. 70 studies across Europe, Asia, the Americas and the Caribbean. Its six tables give, per country-study-virus, BOTH the positives and the number of rats tested. The row count was corrected on 2026-12-22, when the tables were parsed rather than counted: the six tables hold 145 body rows, but ten of those are the review's own "In total (country)" subtotals, which are sums of the rows above them. The genuine study rows are 135, of which 39 (29%) report zero positives out of a stated denominator. Counting the subtotals, as the earlier note did at 145 and 40, enters ten countries twice and inflates every denominator. That is a genuine tested-and-absent record …
 
-**18. xin2025_guangdong** — Infectome of small mammals in Guangdong
+**19. xin2025_guangdong** — Infectome of small mammals in Guangdong
 
 - DOI: 10.1038/s41467-025-66462-9
 - Sampling: 858 animals; 2,408 libraries, of which 1,168 are in the published matrix. Counted from Supplementary Tables 2 and 4.
@@ -184,7 +194,7 @@ Every one of the 24 candidate datasets considered, of which 5 were fitted. Gener
 - Depth: published_column
 - Assessment: Not the primary dataset, despite being by far the largest. It was the primary dataset until 2026-12-17, when measuring it showed that no published file carries a per-animal or per-library habitat label: the design puts both arms at the SAME localities, 693 animals sit on 81 distinct coordinate pairs with up to 48 on one, and only Table 1's aggregate counts separate the arms. Habitat is therefore unrecoverable by spatial join. All 185,416 of its cells harmonize cleanly and all of them drop at the `known_habitat` step. The labels certainly exist upstream, since the authors analysed habitat as a variable; one email to the corresponding author would unlock 1,168 unpooled libraries. Note also …
 
-**19. btcn_virome** — BtCN-Virome (Yan et al. 2025)
+**20. btcn_virome** — BtCN-Virome (Yan et al. 2025)
 
 - DOI: 10.6084/m9.figshare.24515056
 - Arms present: urban — no; wild/non-built — yes
@@ -192,7 +202,7 @@ Every one of the 24 candidate datasets considered, of which 5 were fitted. Gener
 - Depth: none
 - Assessment: Retrieved and screened 2026-12-17. The ecological deposit is three pool-level covariate tables with one aggregate viral count; no detection cells at any granularity. Serves as the scan's negative control.
 
-**20. guangzhou_rodent_shrew** — Rodent- and shrew-borne viral diversity in Guangzhou
+**21. guangzhou_rodent_shrew** — Rodent- and shrew-borne viral diversity in Guangzhou
 
 - DOI: 10.1016/j.virs.2025.12.009
 - Sampling: 17 location x species groups in Table S2. Counted from mmc3.
@@ -201,7 +211,7 @@ Every one of the 24 candidate datasets considered, of which 5 were fitted. Gener
 - Depth: published_column
 - Assessment: Retrieved and screened 2026-12-17. All 13 supplementary tables fetched; 11 are amino-acid identity matrices, accession lists or primer tables. Table S2 is the only one with cells: 17 rows x 12 viral FAMILIES of mapped read counts, 66.7% explicit zeros, with a Total reads column for depth. It also carries an urbanisation axis — "Main urban" against the Zengcheng, Panyu and other districts — which is more than most candidates offer. It is still unusable for the primary estimand, for a reason that is about grain rather than missing zeros: a row is a location x species GROUP, not a library. There are 17 of them, the columns are families rather than lineages, and the pooling is undocumented, so …
 
-**21. kenya_kibera_taita** — Rat hepatitis E virus and novel paramyxoviruses in synanthropic rodents and shrews in Kenya
+**22. kenya_kibera_taita** — Rat hepatitis E virus and novel paramyxoviruses in synanthropic rodents and shrews in Kenya
 
 - DOI: 10.1016/j.onehlt.2026.101625
 - Sampling: 228 rodents and shrews: 195 from Kibera (urban) and 33 from Taita Hills (rural). Counted from Table 1.
@@ -210,7 +220,7 @@ Every one of the 24 candidate datasets considered, of which 5 were fitted. Gener
 - Depth: not_applicable
 - Assessment: The design is right and the response is right. Two sites, one urban and one rural, 228 animals screened by PCR against six viral families, and Table 1 gives positives over an explicit denominator per species per virus — 0/42, 3/5, 1/148. Negatives are real by construction. It fails on the overlap gate, completely. NO species occurs at both sites. Kibera yields Rattus rattus (42), Mus musculus (148) and Rattus norvegicus (5); Taita Hills yields Mastomys natalensis, Praomys delectorum, Mus minutoides, Acomys ignitus, Cricetomys and two Crocidura. The urban and rural rodent communities are disjoint, so habitat is perfectly confounded with species and no paired contrast exists at any grain. …
 
-**22. kenya_laikipia_landuse** — Interacting effects of land use and climate on rodent-borne pathogens in central Kenya
+**23. kenya_laikipia_landuse** — Interacting effects of land use and climate on rodent-borne pathogens in central Kenya
 
 - DOI: 10.1098/rstb.2016.0116
 - Sampling: 884 small mammals screened by PCR against eight pathogen genera across paired cropland, pastoral and conserved sites. Read from the Results.
@@ -219,7 +229,7 @@ Every one of the 24 candidate datasets considered, of which 5 were fitted. Gener
 - Depth: not_applicable
 - Assessment: The strongest design in the registry on every axis except the one that matters most, and it is kept for that contrast. What it has: 884 individually screened animals — ANIMAL grain, not a habitat stratum — against a fixed eight-genus PCR panel, so negatives are real by construction and two of the eight (Rickettsia, Babesia) returned zero positives across the whole study, which is a tested-and-absent record in the strictest sense. Paired sites by experimental design, with a replicated wildlife-exclosure manipulation. What rules it out: not one of the eight genera is a virus. Anaplasma, Babesia, Hepatozoon, Theileria, Bartonella, Borrelia, Coxiella and Rickettsia are bacteria and apicomplexan …
 
-**23. redfox_urban_rural** — Red fox viromes in urban and rural landscapes
+**24. redfox_urban_rural** — Red fox viromes in urban and rural landscapes
 
 - DOI: 10.1093/ve/veaa065
 - Sampling: 10 pooled libraries (liver and faeces) from urban and rural foxes. Counted from Table 1.
@@ -228,7 +238,7 @@ Every one of the 24 candidate datasets considered, of which 5 were fitted. Gener
 - Depth: none
 - Assessment: The most instructive near-miss in the registry, and worth keeping for that reason. The design is exactly right: foxes sampled across an urban-rural gradient, one host species in both arms, so G5 would pass on a single species. Table 1 even gives ten libraries with land use, sample type, pool size and a yes/no for whether viral transcripts were found. It fails on the response. Table 2 is positives-only: one row per virus discovered, carrying land use, contig length, relative abundance and closest GenBank match. A virus absent from a library is simply not a row, so for any given lineage there is no way to tell a library that was negative from one that was never compared against it. Table 1's …
 
-**24. suburban_city_rodents** — Virome characterization of field-collected rodents in a suburban city
+**25. suburban_city_rodents** — Virome characterization of field-collected rodents in a suburban city
 
 - DOI: 10.1038/s41522-025-00740-8
 - Arms present: urban — yes; wild/non-built — unknown

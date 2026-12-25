@@ -1303,6 +1303,84 @@ candidates:
       settings, so overlap is plausible, but the per-setting denominators and the
       species-by-setting breakdown are not in the abstract and the tables are not retrieved.
 
+  predict_eptp_consortium:
+    status: reachable
+    grain: animal
+    sample_size: >-
+      Roughly 826,000 individual PCR tests across 30+ countries, 2009-2019,
+      estimated from the compressed row density of the mirrored test table;
+      a 28,031-row sample from three countries alone holds 4,143 specimens
+      and 62 host species.
+    assessment:
+      country: multiple
+      region: Africa, Asia, Latin America
+      unit: animal
+      response: three_state
+      habitat_arms:
+        - settlement
+        - wild
+      depth_source: not_applicable
+      lineages: 10
+      lineage_type: viral
+      evidence: >-
+        Structure confirmed 2026-12-25 by reading the header and first 28,031
+        rows of the mirrored test table over HTTP range requests. Not fully
+        retrieved.
+    title: >-
+      PREDICT Emerging Pandemic Threats Project - Consensus PCR Test Results
+    citation: PREDICT Consortium, USAID Emerging Pandemic Threats (2009-2020)
+    doi: 10.5281/zenodo.19476381
+    licence: CC BY 4.0 (official record); CC BY-ND 4.0 (VERENA mirror)
+    habitat_axis: >-
+      human-wildlife interface, assigned per surveillance site by the
+      consortium
+    # The one field that decides this candidate -- the interface label -- is
+    # not public yet, so no `assessment:` field can honestly place it. This
+    # declares why, with a date, so that "undetermined" is a recorded state
+    # rather than a gap in the registry. Screen it once the date passes.
+    undetermined_until: 2026-12-31
+    undetermined_reason: >-
+      Host overlap across arms cannot be counted until the consortium's site
+      table publishes the interface label; the two mirrored tables carry
+      coordinates rounded to 1-2 decimal places (1-11 km), which is too
+      coarse to assign the arm locally.
+    urban_arm: true
+    wild_arm: true
+    note: >-
+      Identified 2026-12-25 as the candidate positive control for the
+      information-loss validation, and it is the only candidate in this
+      registry that carries the three-state response EXPLICITLY rather than
+      by inference. Each row of the test table is one specimen x one viral
+      family, with TestResult in {Positive, Negative, Testing not completed}
+      -- so tested-and-absent and never-assessed are distinct values in the
+      source, not reconstructed by us. Ten viral families are assayed by
+      consensus PCR, a median of five to six per specimen. In the
+      three-country sample 30 of 62 host species appear at more than one
+      site, so the host-overlap requirement of G5 is reachable rather than
+      hopeful. GenbankAccessionNumber is populated, so this deposit would
+      also unblock the evolutionary subworkflow.
+
+      What it cannot yet do: the habitat contrast. The two tables mirrored by
+      the Viral Emergence Research Initiative (Zenodo 20277017 tests,
+      20287531 animals) carry no interface or habitat column; that variable
+      lives in the consortium's site table, keyed by PREDICT_EventID. The
+      coordinates in the available tables are rounded to one or two decimal
+      places, 1 to 11 km, which is too coarse to recover a built-to-unbuilt
+      label from a land-cover raster, so deriving the arm locally is not an
+      honest option. The official consortium record (Zenodo 19476382), which
+      the deposit description says covers the surveillance sites, is
+      embargoed until 2026-12-31. Screen this deposit once that embargo
+      lifts, not before.
+
+      Note on what kind of control this is. A search found no published
+      quantitative estimate of a land-use or urbanization effect from
+      PREDICT, so this is not a known-effect control. It is an adequacy
+      control, which is what the information-loss design actually needs: the
+      full-information estimate from this deposit becomes the reference, and
+      the gates are then tested by degrading host overlap, depth and pooling
+      away from it and checking that they fire where the design sweep says
+      they should.
+
   spain_rathev_small_mammals:
     status: reachable
     grain: animal

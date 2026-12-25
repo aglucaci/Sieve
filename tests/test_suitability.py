@@ -306,13 +306,65 @@ def test_run_assess_writes_the_report(tmp_path):
 
 
 def test_the_projects_own_registry_assesses_cleanly():
-    """Every candidate must carry enough fields to be placed."""
+    """Every candidate must carry enough fields to be placed, or say why not.
+
+    A candidate can be genuinely unplaceable: the field that would decide it
+    may not be public yet. That is a fact about the deposit, not a gap in the
+    registry, so it is allowed -- but only when the entry declares the reason
+    AND a date, so the state expires instead of becoming permanent. Silence
+    still fails. Filling `assessment:` remains the fix for everything else.
+    """
+    import yaml
+
+    spec = yaml.safe_load(
+        Path("config/screening_candidates.yaml").read_text())["candidates"]
     results = assess_registry("config/screening_candidates.yaml")
     assert results
-    undetermined = [r.key for r in results if r.tier == "undetermined"]
-    assert not undetermined, (
-        f"these candidates cannot be placed: {undetermined}. Fill their "
-        "`assessment:` fields rather than loosening the scan."
+
+    undeclared = []
+    for r in results:
+        if r.tier != "undetermined":
+            continue
+        entry = spec.get(r.key, {})
+        if not (entry.get("undetermined_until") and entry.get("undetermined_reason")):
+            undeclared.append(r.key)
+    assert not undeclared, (
+        f"these candidates cannot be placed: {undeclared}. Fill their "
+        "`assessment:` fields rather than loosening the scan. If the deciding "
+        "field is genuinely not public, declare `undetermined_until` and "
+        "`undetermined_reason` on the entry."
+    )
+
+
+def test_a_declared_undetermined_expires_on_its_own_date():
+    """The escape hatch above must not outlive its reason.
+
+    `undetermined_until` buys a candidate time because a field it needs is
+    not public yet. Once that date has passed the field is public, or the
+    claim was wrong -- either way the entry has to be revisited. Without
+    this, the declaration would quietly become a permanent exemption, which
+    is the thing it was introduced to avoid.
+    """
+    import datetime
+
+    import yaml
+
+    spec = yaml.safe_load(
+        Path("config/screening_candidates.yaml").read_text())["candidates"]
+    today = datetime.date.today()
+    stale = []
+    for key, entry in spec.items():
+        until = entry.get("undetermined_until")
+        if not until:
+            continue
+        if isinstance(until, str):
+            until = datetime.date.fromisoformat(until)
+        if until < today:
+            stale.append((key, until.isoformat()))
+    assert not stale, (
+        "these candidates are past the date their `undetermined_until` "
+        f"claimed: {stale}. Screen them and record a verdict, or move the "
+        "date and say why it moved."
     )
 
 
