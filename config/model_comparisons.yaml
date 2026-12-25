@@ -83,6 +83,9 @@ comparison:
 
 sensitivity:
   prior_variants: [regularizing, tight, wide]
+  # Declared but NOT implemented: no code path reads this key, so no
+  # lineage-resolution variants are fitted. Stated as such in the
+  # manuscript (section 2.9) rather than left to imply a fitted dimension.
   lineage_resolutions: [lineage, family, strict]
   restrictions:
     - name: overlap_only

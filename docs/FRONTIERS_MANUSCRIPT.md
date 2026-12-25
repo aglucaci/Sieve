@@ -25,10 +25,11 @@ published metatranscriptomic surveys appear to answer it. We asked a prior quest
 virome deposits support that inference at all, and what decides it? We
 pre-specified the estimand — the difference in per-library-×-lineage virus
 detection probability between settlement and wild habitat, standardized to a
-stated reference population — and built a pipeline that refuses to estimate
-it unless the data distinguish virus detected, virus screened for and absent,
-and never screened at adequate depth. Gates test this and six further conditions before fitting, separating
-structural shortfalls, which no model repairs, from informational ones. Of
+stated reference population. The pipeline then refuses to estimate it unless
+the data distinguish virus detected, virus screened for and absent, and never
+screened at adequate depth. Gates test this and six further conditions before
+fitting, separating structural shortfalls, which no model repairs, from
+informational ones. Of
 twenty-five candidates in a purposive survey, five reached a model. Neither library-level deposit holds both arms
 of the target contrast — one lacks a settlement arm, the other a wild arm —
 so both fail structurally there, and their fallback contrasts are
@@ -139,8 +140,8 @@ Candidate deposits were screened against a single decisive criterion, which
 we refer to throughout as the three-state requirement: the data must
 distinguish a virus detected, a virus screened for and absent, and a unit
 never screened at adequate depth. A deposit that publishes only detections
-cannot support a detection probability, because every unobserved cell is
-consistent both with a true negative and with an unscreened one. Twenty-five
+cannot support a detection probability at all, for the reason set out in
+section 1. Twenty-five
 candidates were screened and recorded in a registry carrying, for each, its
 status, the evidence retrieved, and the reason it did or did not proceed.
 Five reached a fitted model; twenty did not, each with a recorded reason.
@@ -150,15 +151,16 @@ separately, so it cannot drift from it.
 
 The survey was purposive and iterative, **not an exhaustive systematic
 review**, and we state this because it bounds what the results generalize to.
-It ran in four passes, each beginning where the previous one stopped: the
-virome literature with an explicit habitat or urbanization axis, searched
-through Europe PMC and PubMed and extended by citation chaining; the best
-remaining candidates from that literature, chased for a published library ×
-lineage table rather than a species list; then, as it became clear that most
-virome habitat axes encode captivity rather than settlement, aggregate-evidence
-sources that publish a denominator table instead of a detection matrix — which
-is how the three stratum deposits entered — and finally the land-use ecology
-literature rather than the virome literature.
+It ran in four passes, each beginning where the previous one stopped. The
+first searched the virome literature with an explicit habitat or urbanization
+axis, through Europe PMC and PubMed, extended by citation chaining. The
+second chased the best remaining candidates from that literature for a
+published library × lineage table rather than a species list. The third
+turned, as it became clear that most virome habitat axes encode captivity
+rather than settlement, to aggregate-evidence sources that publish a
+denominator table instead of a detection matrix — which is how the three
+stratum deposits entered. The fourth searched the land-use ecology literature
+rather than the virome literature.
 
 Eligibility was applied in a fixed order: a mammal host; a habitat or land-use
 contrast that is published rather than inferred; a response distinguishing
@@ -348,8 +350,8 @@ $$
 \lVert m_0 \rVert = |m_0| \text{ if } m_0 \neq 0, \text{ else } 1,
 $$
 
-so that a gate missed by one point is distinguishable from one missed by
-half. The denominator is guarded because one declared bound is exactly zero,
+so that a gate missed narrowly is distinguishable from one missed by half its
+bound. The denominator is guarded because one declared bound is exactly zero,
 where a relative margin is undefined and the absolute shortfall is the
 meaningful quantity.
 
@@ -422,11 +424,22 @@ deposit for the same reason (section 3.7).
 
 ### 2.9 Sensitivity analysis
 
-Sensitivity spans prior variants (regularizing, tight, wide), lineage
-resolutions (lineage, family, strict) and sample restrictions (overlap-only,
-no-pools, drop-rare-lineages, depth-matched). A restriction leaving too
-little data is reported as not estimable rather than omitted. Twenty-nine
-variants were fitted across the five deposits.
+Sensitivity spans prior variants (regularizing, tight, wide) and sample
+restrictions (overlap-only, no-pools, drop-rare-lineages, depth-matched) for
+the library-level deposits. For the stratum deposits it spans alternative
+definitions of the habitat poles, alternative subsets of the screened panel
+and, where the deposit supports them, season and model-specification
+variants. A restriction leaving too
+little data is reported as not estimable rather than omitted. Thirty-seven
+variants were attempted across the five deposits: thirty-five were fitted and
+two — no-pools on each library deposit — are reported as not estimable
+(section 3.7).
+
+The configuration also declares three alternative lineage resolutions
+(lineage, family, strict). These were not fitted, and we record that here
+rather than let the declaration imply a dimension of sensitivity the results
+do not contain; every lineage-level result below is at the deposit's own
+resolution.
 
 ### 2.10 A separate stratum-level model
 
@@ -809,8 +822,8 @@ covering it.
 ### 3.9 A third deposit has the missing arm, and one virus carries it
 
 Sun et al. (11) report rodent pathogen screening across four habitat strata
-in Shandong and is the only source located that publishes a non-built arm
-with denominators. It is also one of only two in which the third state is
+in Shandong, and theirs is the only source located that publishes a non-built
+arm with denominators. It is also one of only two in which the third state is
 printed by the authors: the *Francisella tularensis* cell in "other habitats"
 is a dash meaning no testing was conducted, carried here as unassessable and
 dropped rather than read as a zero. Every total the paper prints reproduces
@@ -874,9 +887,9 @@ denominator we cannot reconcile with the paper's own capture table.
 
 ### 3.10 A fourth deposit excludes zero, and two of its three viruses carry it
 
-Guillebaud et al. (12) screened 750 rodents across urban, semi-urban and
-rural trapping interfaces in Cambodia over a rainy and a dry season, for
-three virus genera. Table 1 of that study gives positives against a stated
+Guillebaud et al. (12) screened 750 rodents for three virus genera across
+urban, semi-urban and rural trapping interfaces in Cambodia, over a rainy and
+a dry season. Table 1 of that study gives positives against a stated
 animal denominator in every cell, and nine of its eighteen cells are a
 screened zero. Every total the paper prints independently reproduces from the
 transcribed cells; the urban gap between the two reconciles at exactly five
@@ -1172,19 +1185,19 @@ identifiability before fitting, report margins rather than verdicts — applies
 wherever a detection assay is read as an ecological measurement: wastewater
 surveillance, pathogen screening panels, microbiome studies. What we claim
 here is the demonstration, on one question and five deposits, not the general
-result. Their value in this study
-was not that they screened out bad data — it was that they said *where* each
-deposit broke, in units a depositor can act on: 29% overlap where 30% is the
-reported floor, 7 libraries against 15, 66.2% labelled against 70%. The
+result.
+
+The gates' value in this study was not that they screened out bad data — it
+was that they said *where* each deposit broke, in units a depositor can act
+on: 29% overlap where 30% is the reported floor, 7 libraries against 15,
+66.2% labelled against 70%. The
 numbers matter more than the verdicts, which is why the gates now report them
 as margins rather than spending them on a pass-or-fail call. A reviewer or a data
 generator can read those numbers and know what to change.
 
-We would make two concrete asks of the field, both cheap at deposition and
-impossible afterwards. Publish habitat at the sequencing unit, not only at
-the animal, and where pooling is unavoidable make habitat a pooling key so
-the arms survive it. Publish the screened panel alongside the hits, so an
-unobserved cell can be told from an untested one. Sun et al. (11) and
+Both asks of section 4.2 are cheap at deposition and impossible afterwards,
+and to the first we would add a rider: where pooling is unavoidable, make
+habitat a pooling key, so the arms survive it. Sun et al. (11) and
 Dubrulle et al. (13) show the second is already achievable without a change
 of assay or budget: Sun's single dash meaning "no testing was conducted", and
 Dubrulle's column of animals tested printed beside animals captured, with a
@@ -1214,9 +1227,11 @@ been ours.
 Three further limits. The gate calibration is against synthetic deposits
 generated by the same model that gates them, which is an easy question; it is
 a necessary check and not a sufficient one, and no independent empirical
-validation on a dataset known to be adequate has been performed. We can now
-name the deposit on which that validation should run, which is a weaker thing
-than having run it. The PREDICT consortium's consensus PCR release is, as far
+validation on a dataset known to be adequate has been performed.
+
+We can now name the deposit on which that validation should run, which is a
+weaker thing than having run it. The PREDICT consortium's consensus PCR
+release is, as far
 as this survey found, the only public collection that carries the three-state
 response *explicitly*: each row is one specimen against one viral family,
 with the result recorded as positive, negative, or testing not completed, so
@@ -1234,11 +1249,13 @@ that than let the reader assume a control was sought and not found. We also
 note what kind of control it is: no published quantitative land-use effect
 from PREDICT was located, so it is an adequacy control and not a known-effect
 one — the full-information estimate becomes the reference, and the gates are
-tested by degrading overlap, depth and pooling away from it. The
-framework is demonstrated almost entirely on deposits that fall short of its
-requirements, so its behaviour on an adequate deposit is untested. And the
-candidate survey is purposive rather than exhaustive (section 2.1), so counts
-such as "five of twenty-five" describe this registry and not the literature.
+tested by degrading overlap, depth and pooling away from it.
+
+The framework is therefore demonstrated almost entirely on deposits that fall
+short of its requirements, so its behaviour on an adequate deposit is
+untested. And the candidate survey is purposive rather than exhaustive
+(section 2.1), so counts such as "five of twenty-five" describe this registry
+and not the literature.
 
 He's effective depth is approximated from SRA post-QC spot counts
 rather than reproducing the authors' normalization. Xiang's detection matrix
@@ -1344,7 +1361,7 @@ a script in the repository that reproduces every printed total. Guillebaud et
 al. (12): Table 1, transcribed likewise; the preprint full text was used
 because Europe PMC returns HTTP 500 for the published record and the two
 carry the same table. Dubrulle et al. (13): supplementary Tables S2 and S9,
-which also write their deposit's own sensitivity variants. The registry of
+transcribed by a script that also writes this deposit's sensitivity variants. The registry of
 all twenty-five candidate datasets screened, including the twenty that did
 not reach a model and the recorded reason for each, is in the repository and
 is reproduced as Supplementary Table S1.
