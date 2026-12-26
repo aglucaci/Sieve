@@ -20,6 +20,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import yaml
+from matplotlib.colors import LinearSegmentedColormap
 from matplotlib.gridspec import GridSpec
 
 OUT = Path("results/simulation")
@@ -39,7 +40,17 @@ def _config(name: str) -> dict:
 STYLE = _config("figures.yaml")["style"]
 PAL = STYLE["palette"]
 CFG = _config("simulation.yaml")
-OVERLAP_C = {0.29: "#C2555A", 0.50: "#C9A227", 0.80: PAL["settlement"]}
+# Three design conditions, drawn as lines. The palette's intermediate amber
+# separates better from its neighbours but measures 1.67:1 against white,
+# which is too faint for a thin line, so teal takes the middle: worst adjacent
+# pair ΔE 8.8 under protanopia, 25.2 with normal vision, and every series
+# carries a legend entry and markers besides.
+OVERLAP_C = {0.29: PAL["wild"], 0.50: PAL["accent"], 0.80: PAL["settlement"]}
+
+# Sequential magnitude: one hue, light to dark, from the palette's cool end.
+# BuPu ran white -> blue -> purple, two hues and none of them the palette's.
+SEQUENTIAL = LinearSegmentedColormap.from_list(
+    "sieve_sequential", ["#FFFFFF", "#CBE0DC", PAL["accent"], PAL["wild"]])
 
 
 def caption(ax, text):
@@ -126,7 +137,7 @@ def main() -> int:
     sub = des[des.beta_U_true == 0.35]
     piv = (sub.groupby(["host_overlap_target", "libraries_per_arm"])
               .excludes_zero.mean().unstack())
-    im = ax.imshow(piv.values, aspect="auto", origin="lower", cmap="BuPu",
+    im = ax.imshow(piv.values, aspect="auto", origin="lower", cmap=SEQUENTIAL,
                    vmin=0, vmax=1)
     ax.set_xticks(range(len(piv.columns)), [str(c) for c in piv.columns])
     ax.set_yticks(range(len(piv.index)), [f"{i:.0%}" for i in piv.index])
@@ -143,10 +154,10 @@ def main() -> int:
         y = float(np.interp(ov, piv.index.astype(float), np.arange(len(piv.index))))
         x = float(np.clip(x, -0.45, len(piv.columns) - 0.55))
         y = float(np.clip(y, -0.45, len(piv.index) - 0.55))
-        ax.plot(x, y, "*", color="#C2555A", markersize=7, markeredgecolor="white",
+        ax.plot(x, y, "*", color=PAL["highlight"], markersize=7, markeredgecolor="white",
                 markeredgewidth=0.5, zorder=6)
         ax.annotate(label, (x, y), textcoords="offset points", xytext=(dx, dy),
-                    fontsize=5.0, color="#C2555A", fontweight="bold")
+                    fontsize=5.0, color=PAL["highlight"], fontweight="bold")
     fig.colorbar(im, ax=ax, fraction=0.035, pad=0.03).ax.tick_params(labelsize=5)
     ax.set_title("neither deposit reaches the region where it would work",
                  fontsize=6.6, color="#1F3A44", loc="left", pad=3)

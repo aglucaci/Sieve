@@ -33,7 +33,9 @@ def _config(name: str) -> dict:
 
 STYLE = _config("figures.yaml")["style"]
 PAL = STYLE["palette"]
-C = {"settlement": PAL["settlement"], "industrial": "#C9A227",
+# Industrial sits between the built and non-built arms, so it takes the
+# palette's intermediate colour rather than a third arbitrary hue.
+C = {"settlement": PAL["settlement"], "industrial": PAL["intermediate"],
      "non_built": PAL["wild"]}
 ORDER = ["settlement", "industrial", "non_built"]
 NICE = {"settlement": "settlement", "industrial": "industrial",

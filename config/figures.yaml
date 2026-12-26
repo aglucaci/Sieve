@@ -13,21 +13,31 @@ style:
   font_family: ["Helvetica", "Arial", "DejaVu Sans"]
   font_size_pt: 7
   formats: [pdf, svg, png]
+  # Colours come from config/palette.yaml, which records what each one means
+  # and why the categorical order is what it is. tests/test_palette.py holds
+  # the two files in step. Do not edit a hex here alone.
   palette:
-    settlement: "#B4503C"
-    wild:       "#2F6B5E"
-    neutral:    "#4A4A4A"
-    light:      "#C9C9C9"
-    accent:     "#3B6EA5"
-    # One colour per deposit, in the order the deposits are given. Panels
-    # drew the first deposit in `settlement` and every other one in `wild`,
-    # so a third deposit was indistinguishable from the second.
+    # The habitat contrast, which is the figure set's one load-bearing pair:
+    # terracotta against deep ocean, ΔE 23.8 under protanopia and 36.3 with
+    # normal vision, so it survives both colour-blindness and a grey print.
+    settlement: "#E76F51"   # terracotta — the contrasting condition
+    wild:       "#264653"   # deep ocean — the reference group
+    neutral:    "#264653"   # deep ocean doubles as the ink for marks and text
+    light:      "#8D99AE"   # slate — background data, histogram fills
+    accent:     "#2A9D8F"   # teal — secondary findings
+    intermediate: "#E9C46A" # golden amber — a group between the two arms
+    contrast:   "#F4A261"   # burnt orange — a further contrasting condition
+    highlight:  "#E76F51"   # terracotta — a key effect called out on a plot
+    # One colour per deposit, in the order the deposits are given, taken from
+    # the validated categorical order in config/palette.yaml. Golden amber and
+    # burnt orange are kept apart: adjacent, they are indistinguishable to a
+    # deuteranope and nearly so to anyone else.
     deposits:
-      - "#B4503C"
-      - "#2F6B5E"
-      - "#C89A2B"
-      - "#3B6EA5"
-      - "#7A5CA8"
+      - "#E76F51"   # terracotta
+      - "#264653"   # deep ocean
+      - "#E9C46A"   # golden amber
+      - "#2A9D8F"   # teal
+      - "#F4A261"   # burnt orange
   synthetic_watermark: "SYNTHETIC DATA — NOT A SCIENTIFIC RESULT"
 
 figures:

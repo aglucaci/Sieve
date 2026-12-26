@@ -78,7 +78,7 @@ def _takeaway(fig: plt.Figure, text: str) -> None:
 
 
 def _caption(ax: plt.Axes, text: str, lead: str | None = None,
-             lead_color: str = "#3B6EA5") -> None:
+             lead_color: str = "#2A9D8F") -> None:
     """What this panel means, under the panel, in words not jargon.
 
     Sits close under the axis so it reads as that panel's caption rather than
@@ -138,7 +138,7 @@ def _not_generated(fig: plt.Figure, title: str, missing: list[str],
                                edgecolor="#C9C9C9", linewidth=0.8,
                                linestyle=(0, (4, 3)), zorder=0))
     ax.text(0.5, box_top - 0.05, "NOT GENERATED", ha="center", va="center",
-            fontsize=13, color="#B4503C", fontweight="bold")
+            fontsize=13, color="#E76F51", fontweight="bold")
     ax.text(0.5, box_top - 0.10, "because the inputs it needs do not exist",
             ha="center", va="center", fontsize=7, color="#50646C", style="italic")
 
@@ -247,6 +247,21 @@ def _dataset_label(store: ArtifactStore) -> str:
 
 
 
+def _ink_on(fill: str) -> str:
+    """Readable text colour for a filled cell.
+
+    The signature palette spans a wide lightness range -- deep ocean at one
+    end, golden amber at the other -- so a single hard-coded text colour
+    cannot work on every fill. White on amber measures 1.67:1, which is not
+    readable. Choose by the fill's relative luminance instead.
+    """
+    r, g, b = (int(fill.lstrip("#")[i:i + 2], 16) / 255 for i in (0, 2, 4))
+    channels = [c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+                for c in (r, g, b)]
+    luminance = 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2]
+    return "#1F2D33" if luminance > 0.45 else "white"
+
+
 def _deposit_colour(palette: dict[str, Any], i: int) -> str:
     """The colour of the i-th deposit.
 
@@ -254,8 +269,8 @@ def _deposit_colour(palette: dict[str, Any], i: int) -> str:
     other one, which made the second and third indistinguishable as soon as
     the figures stopped being a two-deposit comparison.
     """
-    cycle = palette.get("deposits") or [palette.get("settlement", "#B4503C"),
-                                        palette.get("wild", "#2F6B5E")]
+    cycle = palette.get("deposits") or [palette.get("settlement", "#E76F51"),
+                                        palette.get("wild", "#264653")]
     return str(cycle[i % len(cycle)])
 
 
@@ -326,8 +341,8 @@ def figure1(store: ArtifactStore, style: dict[str, Any], out_dir: Path,
     ax.axvline(0.0, color="#5A6B72", linewidth=0.9, linestyle="--", zorder=1)
     for i, r in enumerate(results):
         crosses = r["low"] <= 0 <= r["high"]
-        colour = (palette.get("settlement", "#B4503C") if crosses
-                  else palette.get("wild", "#2F6B5E"))
+        colour = (palette.get("settlement", "#E76F51") if crosses
+                  else palette.get("wild", "#264653"))
         ax.plot([r["low"], r["high"]], [i, i], linewidth=2.6, color=colour,
                 solid_capstyle="round", alpha=0.45, zorder=2)
         ax.plot([r["mean"]], [i], marker="o", markersize=5, color=colour, zorder=3)
@@ -386,9 +401,11 @@ def figure1(store: ArtifactStore, style: dict[str, Any], out_dir: Path,
         gate_ids = sorted({k for r in rows for k in r})
         codes = {"pass": 0, "warn": 1, "fail": 2}
         grid = np.array([[codes.get(r.get(g, "warn"), 1) for g in gate_ids] for r in rows])
-        ax.imshow(grid, aspect="auto", cmap=ListedColormap(
-            [palette.get("wild", "#2F6B5E"), "#C9A227", palette.get("settlement", "#B4503C")]),
-            vmin=0, vmax=2)
+        cell_colours = [palette.get("wild", "#264653"),
+                        palette.get("intermediate", "#E9C46A"),
+                        palette.get("settlement", "#E76F51")]
+        ax.imshow(grid, aspect="auto", cmap=ListedColormap(cell_colours),
+                  vmin=0, vmax=2)
         ax.set_xticks(range(len(gate_ids)))
         ax.set_xticklabels(
             [f"{g}\n{GATE_NAMES.get(g, '')}".rstrip() for g in gate_ids],
@@ -400,16 +417,17 @@ def figure1(store: ArtifactStore, style: dict[str, Any], out_dir: Path,
             for j, gate_id in enumerate(gate_ids):
                 status = "pass warn fail".split()[grid[i, j]]
                 margin = margins[i].get(gate_id) if i < len(margins) else None
+                ink = _ink_on(cell_colours[grid[i, j]])
                 if margin is None:
                     ax.text(j, i, status, ha="center", va="center",
-                            fontsize=4.5, color="white")
+                            fontsize=4.5, color=ink)
                     continue
                 # A passing gate's margin is uninformative clutter; only the
                 # cells that stopped the analysis carry their number.
                 ax.text(j, i, status, ha="center", va="bottom", fontsize=4.5,
-                        color="white", fontweight="bold")
+                        color=ink, fontweight="bold")
                 ax.text(j, i, format_margin(margin, multiline=True),
-                        ha="center", va="top", fontsize=4.0, color="white",
+                        ha="center", va="top", fontsize=4.0, color=ink,
                         linespacing=1.25)
                 # The cell has room for one number; the table keeps every
                 # count a gate failed on, so nothing is lost by choosing.
@@ -485,7 +503,7 @@ def figure1(store: ArtifactStore, style: dict[str, Any], out_dir: Path,
                    else f"{len(both)} of {len(arms)} "
                         f"{'holds' if len(both) == 1 else 'hold'} both arms."))
         ax.text(0.97, 0.97, note, transform=ax.transAxes, fontsize=5.5,
-                color="#B4503C" if not both else "#2F6B5E",
+                color="#E76F51" if not both else "#264653",
                 va="top", ha="right")
         sources["Figure1c_arms"] = pd.DataFrame(arms).fillna(0).reset_index()
     else:
@@ -700,7 +718,7 @@ def figure2(store: ArtifactStore, style: dict[str, Any], out_dir: Path,
             spine.set_linestyle((0, (3, 3)))
         ax.text(0.5, 0.60, "No coordinates published", ha="center", va="center",
                 transform=ax.transAxes, fontsize=8, fontweight="bold",
-                color=palette.get("settlement", "#B4503C"))
+                color=palette.get("settlement", "#E76F51"))
         ax.text(0.5, 0.42,
                 f"{len(geo)} sites, none with usable\nlongitude and latitude",
                 ha="center", va="center", transform=ax.transAxes, fontsize=6.4,
@@ -781,7 +799,7 @@ def figure2(store: ArtifactStore, style: dict[str, Any], out_dir: Path,
                  "a species found at only one pole can only give a between-species\n"
                  "difference. Per-species counts are in the source tables."
                  + _absent_note(),
-             lead=lead, lead_color=palette.get("accent", "#3B6EA5"))
+             lead=lead, lead_color=palette.get("accent", "#2A9D8F"))
 
     # (c) sequencing effort, every deposit, both of its poles
     ax = fig.add_subplot(gs[1, 0])
@@ -1093,7 +1111,7 @@ def figure3(store: ArtifactStore, style: dict[str, Any], out_dir: Path,
     else:
         ax.axis("off")
         ax.text(0.5, 0.5, "Model comparison not generated", ha="center",
-                va="center", fontsize=7, color="#B4503C")
+                va="center", fontsize=7, color="#E76F51")
     ax.set_xlabel("ELPD minus that deposit's best rung (0 = best)")
     ax.set_title("Does the structure earn its place?", fontsize=7)
     # Four lines here ran into the figure footnote at the bottom edge.
@@ -1147,7 +1165,7 @@ def figure4(store: ArtifactStore, style: dict[str, Any], out_dir: Path,
 
     palette = style.get("palette", {})
     exposed, reference = store.contrast_levels()
-    accent = palette.get("accent", "#3B6EA5")
+    accent = palette.get("accent", "#2A9D8F")
     fig = _new_figure(style)
     gs = _grid(fig)
     sources: dict[str, pd.DataFrame] = {"Figure4a_sensitivity": sensitivity}
@@ -1203,7 +1221,7 @@ def figure4(store: ArtifactStore, style: dict[str, Any], out_dir: Path,
                 entries, columns=["variant", "mean", "low", "high"])
         else:
             ax.text(0.02, 0.1, f"{variant} not estimable", transform=ax.transAxes,
-                    fontsize=5.5, color="#B4503C")
+                    fontsize=5.5, color="#E76F51")
 
     # (a) everything, against zero
     ax = fig.add_subplot(gs[0, 0])
@@ -1271,7 +1289,7 @@ def figure4(store: ArtifactStore, style: dict[str, Any], out_dir: Path,
     else:
         lines = ["every declared restriction was estimable"]
     ax.text(0.5, 0.74, "Not estimable", fontsize=8.5, va="center", ha="center",
-            weight="bold", color=palette.get("settlement", "#B4503C"),
+            weight="bold", color=palette.get("settlement", "#E76F51"),
             transform=ax.transAxes)
     y = 0.60
     for line in lines:
@@ -1364,7 +1382,7 @@ def figure6(store: ArtifactStore, style: dict[str, Any], out_dir: Path,
             ax.text(0.5, 0.58, "No second deposit with connectivity",
                     ha="center", va="center", transform=ax.transAxes,
                     fontsize=7.5, fontweight="bold",
-                    color=palette.get("settlement", "#B4503C"))
+                    color=palette.get("settlement", "#E76F51"))
             ax.text(0.5, 0.42,
                     "A matrix needs a library \u00d7 lineage model; a deposit\n"
                     "published as habitat strata cannot have one.",
@@ -1446,7 +1464,7 @@ def figure6(store: ArtifactStore, style: dict[str, Any], out_dir: Path,
     _caption(ax, "Each point is a host pair, every deposit together, on log axes.\n"
                  "Distance above the dashed equality line is what the host \u00d7 family\n"
                  "term adds over host and family alone \u2014 not transmission.", lead=lead,
-             lead_color=palette.get("accent", "#3B6EA5"))
+             lead_color=palette.get("accent", "#2A9D8F"))
     if null_parts:
         sources["Figure6c_null"] = pd.concat(null_parts, ignore_index=True)
 
@@ -1470,7 +1488,7 @@ def figure6(store: ArtifactStore, style: dict[str, Any], out_dir: Path,
             spine.set_linestyle((0, (3, 3)))
         ax.text(0.5, 0.60, "Not computed", ha="center", va="center",
                 transform=ax.transAxes, fontsize=8, fontweight="bold",
-                color=palette.get("settlement", "#B4503C"))
+                color=palette.get("settlement", "#E76F51"))
         ax.text(0.5, 0.44, str(phylo.get("reason", "no host phylogeny supplied")),
                 ha="center", va="center", transform=ax.transAxes, fontsize=6.2,
                 color="#50646C", wrap=True)
@@ -1561,7 +1579,7 @@ def figure7(store: ArtifactStore, style: dict[str, Any], out_dir: Path,
     else:
         ax.axis("off")
         ax.text(0.5, 0.5, "Divergence not computed", ha="center", va="center",
-                fontsize=7, color="#B4503C")
+                fontsize=7, color="#E76F51")
     ax.set_title("Sequence divergence", fontsize=7)
 
     ax = fig.add_subplot(gs[1, 0])
@@ -1570,7 +1588,7 @@ def figure7(store: ArtifactStore, style: dict[str, Any], out_dir: Path,
         ok = selection[selection["status"] == "ok"]
         if len(ok):
             ax.bar(range(len(ok)), ok["n_significant"].fillna(0),
-                   color=palette.get("accent", "#3B6EA5"))
+                   color=palette.get("accent", "#2A9D8F"))
             ax.set_xticks(range(len(ok)))
             ax.set_xticklabels([f"{lin}\n{meth}" for lin, meth in zip(ok["lineage"], ok["method"])],
                                rotation=60, ha="right", fontsize=4.5)
@@ -1579,12 +1597,12 @@ def figure7(store: ArtifactStore, style: dict[str, Any], out_dir: Path,
         if len(withheld):
             ax.text(0.02, -0.35,
                     f"{len(withheld)} analyses withheld (ineligible alignment or missing tool)",
-                    transform=ax.transAxes, fontsize=5, color="#B4503C")
+                    transform=ax.transAxes, fontsize=5, color="#E76F51")
         sources["Figure7c_selection"] = selection
     else:
         ax.axis("off")
         ax.text(0.5, 0.5, "Selection analyses withheld", ha="center", va="center",
-                fontsize=7, color="#B4503C")
+                fontsize=7, color="#E76F51")
     ax.set_title("Selection analyses", fontsize=7)
 
     ax = fig.add_subplot(gs[1, 1])
@@ -1599,7 +1617,7 @@ def figure7(store: ArtifactStore, style: dict[str, Any], out_dir: Path,
     else:
         ax.axis("off")
         ax.text(0.5, 0.5, "Host breadth integration not generated", ha="center",
-                va="center", fontsize=7, color="#B4503C")
+                va="center", fontsize=7, color="#E76F51")
     ax.set_title("Host breadth vs divergence", fontsize=7)
 
     fig.suptitle("Figure S2 · Viral evolutionary structure across hosts", fontsize=9, y=0.98)
@@ -1663,8 +1681,8 @@ def figure5(store: ArtifactStore, style: dict[str, Any], out_dir: Path,
     if rows:
         conv_frame = pd.DataFrame(rows)
         y = np.arange(len(conv_frame))
-        colours = [palette.get("wild", "#2F6B5E") if ok
-                   else palette.get("settlement", "#B4503C")
+        colours = [palette.get("wild", "#264653") if ok
+                   else palette.get("settlement", "#E76F51")
                    for ok in conv_frame["passed"]]
         ax.barh(y, conv_frame["min_ess_bulk"], color=colours, height=0.55)
         ax.axvline(400, color="#999999", linewidth=0.8, linestyle="--")
@@ -1687,7 +1705,7 @@ def figure5(store: ArtifactStore, style: dict[str, Any], out_dir: Path,
     else:
         ax.axis("off")
         ax.text(0.5, 0.5, "No convergence reports", ha="center", va="center",
-                fontsize=7, color="#B4503C")
+                fontsize=7, color="#E76F51")
     ax.set_title("Did the sampler converge?", fontsize=7)
     _caption(ax, "Bars are effective sample size; the dashed line is the floor.\n"
                  "Red marks a model that failed a convergence check, usually\n"
@@ -1702,14 +1720,14 @@ def figure5(store: ArtifactStore, style: dict[str, Any], out_dir: Path,
                     yerr=[calibration["observed_frequency"] - calibration["lower"],
                           calibration["upper"] - calibration["observed_frequency"]],
                     fmt="o", markersize=3, linewidth=0.8,
-                    color=palette.get("accent", "#3B6EA5"))
+                    color=palette.get("accent", "#2A9D8F"))
         ax.set_xlabel("Predicted probability")
         ax.set_ylabel("Observed frequency")
         sources["Figure5b_calibration"] = calibration
     else:
         ax.axis("off")
         ax.text(0.5, 0.5, "Calibration not generated", ha="center", va="center",
-                fontsize=7, color="#B4503C")
+                fontsize=7, color="#E76F51")
     ax.set_title("Held-out calibration", fontsize=7)
     _caption(ax, "Points on the dashed line mean the stated probabilities are honest: among\ncells it called 5% likely, about 5% were detections. Computed on sites the\nmodel never saw.")
 
@@ -1719,7 +1737,7 @@ def figure5(store: ArtifactStore, style: dict[str, Any], out_dir: Path,
     if rep:
         ax.hist(rep, bins=30, color=palette.get("light", "#C9C9C9"),
                 edgecolor="white", linewidth=0.3)
-        ax.axvline(ppc.get("observed_detection_rate", np.nan), color="#B4503C", linewidth=1.2)
+        ax.axvline(ppc.get("observed_detection_rate", np.nan), color="#E76F51", linewidth=1.2)
         ax.set_xlabel("Replicate detection rate")
         ax.set_ylabel("Count")
         sources["Figure5c_ppc"] = pd.DataFrame({"replicate_detection_rate": rep})
@@ -1748,7 +1766,7 @@ def figure5(store: ArtifactStore, style: dict[str, Any], out_dir: Path,
         x = {n: i for i, n in enumerate(lengths)}
         jitter = np.linspace(-0.22, 0.22, max(d["seed"].nunique(), 1))
         seed_at = {s: j for s, j in zip(sorted(d["seed"].unique()), jitter)}
-        excl = palette.get("settlement", "#B4503C")
+        excl = palette.get("settlement", "#E76F51")
         incl = palette.get("neutral", "#4A4A4A")
 
         # The posterior mean barely moves across the whole grid while the
@@ -1756,7 +1774,7 @@ def figure5(store: ArtifactStore, style: dict[str, Any], out_dir: Path,
         # is the panel's point.
         centre = float(d["mean_difference"].mean())
         span = float((d["mean_difference"] - centre).abs().max())
-        accent = palette.get("accent", "#3B6EA5")
+        accent = palette.get("accent", "#2A9D8F")
         ax.axhline(centre, color=accent, linewidth=0.7, alpha=0.35)
         ax.axhline(0.0, color="#999999", linewidth=0.9, linestyle="--")
 

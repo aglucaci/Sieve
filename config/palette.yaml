@@ -1,0 +1,66 @@
+# Sieve — the signature colour palette.
+#
+# This file is the single source of truth for figure colour. config/figures.yaml
+# maps these colours onto figure roles; tests/test_palette.py holds the two in
+# step, so a colour changed here cannot silently fail to reach the figures.
+#
+# ---------------------------------------------------------------------------
+# Validation
+# ---------------------------------------------------------------------------
+# Checked with the six-check categorical validator (OKLab ΔE ×100, light mode,
+# white surface). Two results matter and both are recorded here honestly,
+# because the palette is used as given rather than adjusted to pass:
+#
+#   PASS  The slot order below keeps every adjacent pair separable: worst
+#         adjacent pair ΔE 11.6 under protanopia, 25.2 with normal vision,
+#         against a floor of 8 and 15 respectively.
+#
+#   FAIL  in the palette's own declaration order, which puts golden amber
+#         beside burnt orange. That pair is ΔE 5.2 under deuteranopia and only
+#         8.3 with normal vision — below the hard floor, so even readers with
+#         full colour vision struggle to tell them apart. THIS IS WHY THE
+#         ORDER BELOW IS NOT THE ORDER THE PALETTE WAS GIVEN IN. Never place
+#         golden_amber and burnt_orange in adjacent categorical slots.
+#
+#   WARN  golden_amber (1.67:1), burnt_orange (2.06:1) and slate (2.88:1) fall
+#         below 3:1 against white. Every figure using them as a fill carries a
+#         visible axis or direct label, which is the relief the warning asks
+#         for. Do not use them for a thin line or a small unlabelled marker.
+#
+# Two further checks fail as properties of the palette itself, not of its use:
+# the lightness spread is wide (deep_ocean 0.375 against golden_amber 0.834),
+# and deep_ocean and slate read close to grey. Both are intended — deep_ocean
+# is the dark anchor and doubles as the figures' ink, slate is the recessive
+# background — so they are accepted rather than fixed.
+
+schema_version: 1
+
+colours:
+  deep_ocean:
+    hex: "#264653"
+    use: "Primary findings, reference groups. Also the figures' ink."
+  teal:
+    hex: "#2A9D8F"
+    use: "Secondary findings, microbial ecology."
+  golden_amber:
+    hex: "#E9C46A"
+    use: "Intermediate groups. Needs a label; never a thin line."
+  burnt_orange:
+    hex: "#F4A261"
+    use: "Contrasting conditions. Needs a label; never a thin line."
+  terracotta:
+    hex: "#E76F51"
+    use: "Key effects, highlighted findings."
+  slate:
+    hex: "#8D99AE"
+    use: "Controls, background data."
+
+# The validated categorical order. Assign in this order, never cycled past the
+# end: a sixth category folds into "other" or becomes a small multiple.
+categorical_order:
+  - terracotta
+  - deep_ocean
+  - golden_amber
+  - teal
+  - burnt_orange
+  - slate

@@ -63,3 +63,6 @@ manuscript/
 # each, added again on every re-render, for a raster copy of a vector file
 # that one command regenerates.
 docs/figures/*.png
+
+# Word lock files, written while a document is open
+~$*
