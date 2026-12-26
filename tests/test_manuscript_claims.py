@@ -199,3 +199,75 @@ def test_a_wrong_registry_count_is_caught(manuscript_text, swapped_manuscript):
     swapped_manuscript(wrong)
     failures = vm.check_registry_counts()
     assert any("24" in f for f in failures), failures
+
+
+# --------------------------------------------------------------------------
+# The generative AI commit count.
+#
+# This is the one claim in the manuscript that goes stale without anyone
+# touching the prose, so it gets the same defect-injection treatment as the
+# rest: a forward test that it passes today proves very little on its own.
+# --------------------------------------------------------------------------
+
+
+def test_the_ai_commit_count_is_true_of_this_repository():
+    assert vm.history_available(), "the working checkout should not be shallow"
+    assert vm.check_ai_commit_count() == []
+
+
+def test_the_count_is_a_floor_below_the_real_number():
+    """The claim is 'more than N': N must be under the true count, never equal."""
+    actual = vm.ai_commit_count()
+    assert actual > 0, "no commits credit an AI assistant; the claim is wrong"
+    assert vm.expected_floor(actual) < actual
+
+
+@pytest.mark.parametrize(
+    ("count", "floor"),
+    [(1, 0), (10, 0), (11, 10), (90, 80), (91, 90), (99, 90), (100, 90), (101, 100)],
+)
+def test_the_floor_never_equals_or_exceeds_the_count(count, floor):
+    assert vm.expected_floor(count) == floor
+    assert vm.expected_floor(count) < count
+
+
+@pytest.mark.parametrize(
+    "word", ["ninety", "ninety-two", "forty", "one hundred", "two hundred thirty"]
+)
+def test_the_words_the_check_emits_can_be_read_back(word):
+    assert vm._in_words(vm._as_int(word)) == word
+
+
+def test_an_inflated_count_is_caught(manuscript_text, swapped_manuscript):
+    """A claim above the true count is false, not merely stale."""
+    inflated = manuscript_text.replace(
+        "more than ninety commits", "more than two hundred commits"
+    )
+    assert inflated != manuscript_text, "the AI statement's wording has moved"
+    swapped_manuscript(inflated)
+    failures = vm.check_ai_commit_count()
+    assert any("false" in f for f in failures), failures
+
+
+def test_a_stale_count_is_caught(manuscript_text, swapped_manuscript):
+    """A floor left behind by a decade of new commits is reported as stale."""
+    stale = manuscript_text.replace("more than ninety commits", "more than ten commits")
+    assert stale != manuscript_text, "the AI statement's wording has moved"
+    swapped_manuscript(stale)
+    failures = vm.check_ai_commit_count()
+    assert any("stale" in f for f in failures), failures
+
+
+def test_deleting_the_ai_disclosure_is_caught(manuscript_text, swapped_manuscript):
+    """Dropping the statement must fail loudly rather than vacuously pass."""
+    stripped = manuscript_text.split("## 10 Generative AI statement")[0]
+    assert stripped != manuscript_text, "the AI statement's heading has moved"
+    swapped_manuscript(stripped)
+    failures = vm.check_ai_commit_count()
+    assert any("no longer claims a commit count" in f for f in failures), failures
+
+
+def test_a_shallow_clone_skips_rather_than_lies(monkeypatch):
+    """In a shallow clone the count is a fiction, so the check must not run."""
+    monkeypatch.setattr(vm, "_git", lambda *a: "true\n" if a[:2] == ("rev-parse", "--is-shallow-repository") else "")
+    assert vm.history_available() is False

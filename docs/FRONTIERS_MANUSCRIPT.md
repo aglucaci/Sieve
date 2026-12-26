@@ -1490,7 +1490,7 @@ work. Anthropic's Claude, through Claude Code, was used to write and revise
 software across the analysis pipeline, to draft and revise manuscript prose,
 and to check the manuscript's claims against the analysis artifacts; its
 contributions are recorded commit by commit in the public repository's
-history, which carries ninety-one commits crediting it. The scientific
+history, which carries more than ninety commits crediting it. The scientific
 questions, the model specification, the gate thresholds, the contrast
 declarations and every claim made here were set, reviewed and verified by the
 author, who takes full responsibility for the content of this article and for

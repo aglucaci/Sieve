@@ -36,6 +36,7 @@ from __future__ import annotations
 
 import glob
 import re
+import subprocess
 from pathlib import Path
 
 import pandas as pd
@@ -78,15 +79,33 @@ NUMBER_WORDS = {
 }
 
 
+_TENS = {
+    "twenty": 20, "thirty": 30, "forty": 40, "fifty": 50,
+    "sixty": 60, "seventy": 70, "eighty": 80, "ninety": 90,
+}
+
+
 def _as_int(token: str) -> int:
     """Read '37' or 'thirty-seven' as 37."""
     token = token.strip().lower().replace(",", "")
     if token.isdigit():
         return int(token)
-    try:
+    if token in NUMBER_WORDS:
         return NUMBER_WORDS[token]
-    except KeyError:  # pragma: no cover - a word outside the table
-        raise AssertionError(f"cannot read {token!r} as a number") from None
+    # Compounds the explicit table does not enumerate: "ninety-two",
+    # "one hundred", "two hundred thirty". The table stays authoritative for
+    # everything it does list, so existing callers are unaffected.
+    if "-" in token:
+        tens, _, units = token.partition("-")
+        if tens in _TENS and NUMBER_WORDS.get(units, 99) < 10:
+            return _TENS[tens] + NUMBER_WORDS[units]
+    if token in _TENS:
+        return _TENS[token]
+    head, sep, rest = token.partition(" hundred")
+    if sep and head in NUMBER_WORDS and NUMBER_WORDS[head] < 10:
+        rest = rest.replace(" and ", " ").strip()
+        return NUMBER_WORDS[head] * 100 + (_as_int(rest) if rest else 0)
+    raise AssertionError(f"cannot read {token!r} as a number")
 
 
 def _source_text() -> str:
@@ -406,10 +425,97 @@ def check_registry_counts() -> list[str]:
 
 # --------------------------------------------------------------------------
 
+# --------------------------------------------------------------------------
+# Check 6: the manuscript's count of AI-assisted commits is still true.
+#
+# Section 10 states how many commits credit an AI assistant. That number is
+# the one claim in the manuscript which goes stale on its own, without anyone
+# touching the prose, because every further assisted commit raises it. So the
+# claim is written as a floor -- "more than ninety" -- and this check holds
+# the floor to the largest round decade strictly below the real count. A floor
+# can then never be false, and never drifts more than ten behind.
+# --------------------------------------------------------------------------
+
+_AI_TRAILER = "Co-Authored-By: Claude"
+_AI_CLAIM = re.compile(r"more than ([a-z]+(?:[- ][a-z]+)*) commits crediting it")
+
+
+def _git(*args: str) -> str | None:
+    """Run git in the repository; None if it cannot answer."""
+    try:
+        done = subprocess.run(
+            ("git", "-C", str(ROOT), *args),
+            capture_output=True, text=True, timeout=30, check=False,
+        )
+    except (OSError, subprocess.SubprocessError):  # pragma: no cover
+        return None
+    return done.stdout if done.returncode == 0 else None
+
+
+def history_available() -> bool:
+    """False in a shallow clone, where the commit count would be a fiction."""
+    if _git("rev-parse", "--git-dir") is None:
+        return False
+    shallow = _git("rev-parse", "--is-shallow-repository")
+    return shallow is not None and shallow.strip() != "true"
+
+
+def ai_commit_count() -> int:
+    out = _git("log", "--fixed-strings", f"--grep={_AI_TRAILER}", "--format=%H")
+    assert out is not None, "git log failed in a repository that is not shallow"
+    return len([line for line in out.splitlines() if line.strip()])
+
+
+def expected_floor(count: int) -> int:
+    """The largest round decade strictly below count."""
+    return max(0, (count - 1) // 10 * 10)
+
+
+def check_ai_commit_count() -> list[str]:
+    text = MANUSCRIPT.read_text(encoding="utf-8")
+    match = _AI_CLAIM.search(text)
+    if match is None:
+        return [
+            "the generative AI statement no longer claims a commit count; "
+            f"expected a phrase matching {_AI_CLAIM.pattern!r}. If the claim "
+            "was removed on purpose, remove this check with it."
+        ]
+
+    stated = _as_int(match.group(1))
+    actual = ai_commit_count()
+    wanted = expected_floor(actual)
+    if stated == wanted:
+        return []
+
+    direction = "false" if stated >= actual else "stale"
+    return [
+        f"the generative AI statement says 'more than {match.group(1)}' "
+        f"commits credit an AI assistant, but the history holds {actual}, so "
+        f"the claim is {direction}. Write 'more than {_in_words(wanted)}'."
+    ]
+
+
+def _in_words(value: int) -> str:
+    """Inverse of _as_int, for telling the author what to write instead."""
+    for word, number in {**NUMBER_WORDS, **_TENS}.items():
+        if number == value:
+            return word
+    if value < 100:
+        tens, units = divmod(value, 10)
+        return f"{_in_words(tens * 10)}-{_in_words(units)}"
+    hundreds, rest = divmod(value, 100)
+    head = f"{_in_words(hundreds)} hundred"
+    return f"{head} {_in_words(rest)}" if rest else head
+
+
 STATIC_CHECKS = (
     ("declared dimensions are delivered", check_declared_dimensions_are_delivered),
     ("unimplemented dimensions are disclosed", check_unimplemented_dimensions_are_disclosed),
     ("the prose agrees with itself", check_prose_is_internally_consistent),
+)
+
+HISTORY_CHECKS = (
+    ("the AI commit count is still true", check_ai_commit_count),
 )
 
 ARTIFACT_CHECKS = (
@@ -425,6 +531,14 @@ def main() -> int:
         found = check()
         print(f"{'FAIL' if found else 'PASS'}  {label}")
         failures += found
+
+    if history_available():
+        for label, check in HISTORY_CHECKS:
+            found = check()
+            print(f"{'FAIL' if found else 'PASS'}  {label}")
+            failures += found
+    else:
+        print("SKIP  history checks (shallow clone: no commit history to count)")
 
     if artifacts_available():
         for label, check in ARTIFACT_CHECKS:

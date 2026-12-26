@@ -21,6 +21,10 @@ jobs:
         python-version: ['3.11', '3.12']
     steps:
       - uses: actions/checkout@v4
+        with:
+          # verify_manuscript.py counts commits crediting an AI assistant,
+          # which a shallow clone cannot see.
+          fetch-depth: 0
 
       - uses: actions/setup-python@v5
         with:
