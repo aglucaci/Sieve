@@ -332,6 +332,28 @@ size, interval or conclusion is ever fabricated.
 
 ---
 
+## Figure colour
+
+Every figure, and the logo above, draws from one palette, defined once in
+[config/palette.yaml](config/palette.yaml). That file records what each colour
+is for and — more importantly — why the categorical order is what it is.
+
+The order is not the order the palette was handed over in. Golden amber beside
+burnt orange measures ΔE 5.2 under deuteranopia and 8.3 with normal vision,
+against a floor of 15: a pair most readers cannot separate, colour-blind or
+not. Keeping them apart brings the worst adjacent pair to ΔE 11.6. The
+contrast that carries the paper's result — terracotta settlement against deep
+ocean wild — measures 23.8 under protanopia and 36.3 with normal vision, so it
+survives colour blindness and a greyscale print alike.
+
+Two colours fall below 3:1 against white and so never carry a thin line or an
+unlabelled marker: amber and orange appear as fills with a label or a legend
+beside them. `config/figures.yaml` maps the palette onto figure roles, and
+[tests/test_palette.py](tests/test_palette.py) holds the two files in step, so
+a colour cannot be changed in one and silently left old in the other.
+
+Changing a colour means re-running the validator, not just editing a hex.
+
 ## Repository layout
 
 ```

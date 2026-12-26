@@ -7,7 +7,7 @@
   <g transform="translate(36 26)">
 
     <!-- entering: many, pale, undifferentiated -->
-    <g fill="#3E5C64">
+    <g fill="#4E5A6B">
       <circle cx="30"  cy="16" r="7"/>
       <circle cx="62"  cy="31" r="7"/>
       <circle cx="96"  cy="12" r="7"/>
@@ -21,14 +21,14 @@
     </g>
 
     <!-- mesh 1 -->
-    <g stroke="#63A8B4" stroke-width="7" stroke-linecap="round">
+    <g stroke="#8D99AE" stroke-width="7" stroke-linecap="round">
       <line x1="4"   y1="78" x2="36"  y2="78"/>
       <line x1="52"  y1="78" x2="84"  y2="78"/>
       <line x1="100" y1="78" x2="132" y2="78"/>
       <line x1="148" y1="78" x2="180" y2="78"/>
     </g>
 
-    <g fill="#52757E">
+    <g fill="#2A9D8F">
       <circle cx="48"  cy="104" r="7"/>
       <circle cx="94"  cy="112" r="7"/>
       <circle cx="134" cy="102" r="7"/>
@@ -37,26 +37,26 @@
     </g>
 
     <!-- mesh 2 -->
-    <g stroke="#63A8B4" stroke-width="7" stroke-linecap="round">
+    <g stroke="#8D99AE" stroke-width="7" stroke-linecap="round">
       <line x1="18"  y1="140" x2="50"  y2="140"/>
       <line x1="66"  y1="140" x2="98"  y2="140"/>
       <line x1="114" y1="140" x2="146" y2="140"/>
     </g>
 
-    <g fill="#86B8C1">
+    <g fill="#F4A261">
       <circle cx="66"  cy="166" r="7"/>
       <circle cx="110" cy="172" r="7"/>
       <circle cx="34"  cy="174" r="7"/>
     </g>
 
     <!-- mesh 3 -->
-    <g stroke="#63A8B4" stroke-width="7" stroke-linecap="round">
+    <g stroke="#8D99AE" stroke-width="7" stroke-linecap="round">
       <line x1="34"  y1="198" x2="66"  y2="198"/>
       <line x1="82"  y1="198" x2="114" y2="198"/>
     </g>
 
     <!-- what survives: few, saturated, countable -->
-    <g fill="#EE8B55">
+    <g fill="#E76F51">
       <circle cx="74" cy="228" r="8"/>
     </g>
   </g>
@@ -65,10 +65,10 @@
   <g transform="translate(252 22)">
     <text x="0" y="118"
           font-family="Charter, Georgia, 'Iowan Old Style', 'Times New Roman', serif"
-          font-size="98" font-weight="600" letter-spacing="-1" fill="#DCEBEE">Sieve</text>
-    <line x1="4" y1="146" x2="392" y2="146" stroke="#2E4D55" stroke-width="2"/>
+          font-size="98" font-weight="600" letter-spacing="-1" fill="#E9EDF1">Sieve</text>
+    <line x1="4" y1="146" x2="392" y2="146" stroke="#37424E" stroke-width="2"/>
         <text x="4" y="181"
           font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif"
-          font-size="20" fill="#9BB4BB">Bayesian inference of viral host sharing</text>
+          font-size="20" fill="#8D99AE">Bayesian inference of viral host sharing</text>
   </g>
 </svg>
